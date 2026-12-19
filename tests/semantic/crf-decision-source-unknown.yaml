@@ -1,0 +1,9 @@
+# expect-rule: decision_provenance_resolves WARNING
+crf_version: "0.3.1"
+entity:
+  id: "5e3b0000-0000-4000-8000-000000000052"
+  type: "fact"
+  name: "Semantic fixture entity"
+  provenance:
+    source: "decision:5e3affff-0000-4000-8000-000000000000"
+    created_at: "2024-01-01T00:00:00Z"

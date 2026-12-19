@@ -1,0 +1,42 @@
+# expect-rule: circular_supersession_prevention ERROR
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000039"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+  related_decisions:
+    - id: "5e3a0000-0000-4000-8000-000000000040"
+      relationship: "supersedes"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "decision"
+  confidence: 50
+synthesis:
+  decision: "Fixture outcome"
+  rationale: "Fixture rationale"
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "superseded"
+---
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000040"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+  related_decisions:
+    - id: "5e3a0000-0000-4000-8000-000000000039"
+      relationship: "supersedes"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "decision"
+  confidence: 50
+synthesis:
+  decision: "Fixture outcome"
+  rationale: "Fixture rationale"
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "superseded"

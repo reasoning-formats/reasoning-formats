@@ -1,0 +1,42 @@
+# expect-rule: superseded_entity_inactive ADVISORY
+crf_version: "0.3.1"
+entity:
+  id: "5e3b0000-0000-4000-8000-000000000023"
+  type: "fact"
+  name: "Old standard"
+  provenance:
+    source: "manual"
+    created_at: "2024-01-01T00:00:00Z"
+---
+crf_version: "0.3.1"
+entity:
+  id: "5e3b0000-0000-4000-8000-000000000024"
+  type: "fact"
+  name: "New standard"
+  supersedes:
+    entity_id: "5e3b0000-0000-4000-8000-000000000023"
+    superseded_at: "2024-06-01T00:00:00Z"
+  provenance:
+    source: "manual"
+    created_at: "2024-01-01T00:00:00Z"
+---
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000025"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 50
+context_validation:
+  validated_at: "2025-01-01T00:00:00Z"
+  context_refs:
+    - context_id: "5e3b0000-0000-4000-8000-000000000023"
+      context_type: "fact"
+      validation_status: "satisfied"
+meta:
+  created_at: "2025-01-01T00:00:00Z"
+  status: "draft"

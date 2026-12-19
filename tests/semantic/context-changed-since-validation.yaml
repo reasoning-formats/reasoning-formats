@@ -1,0 +1,31 @@
+# expect-rule: context_changed_since_validation ADVISORY
+crf_version: "0.3.1"
+entity:
+  id: "5e3b0000-0000-4000-8000-000000000021"
+  type: "fact"
+  name: "Semantic fixture entity"
+  provenance:
+    source: "manual"
+    created_at: "2024-01-01T00:00:00Z"
+    updated_at: "2025-06-01T00:00:00Z"
+---
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000022"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 50
+context_validation:
+  validated_at: "2025-01-01T00:00:00Z"
+  context_refs:
+    - context_id: "5e3b0000-0000-4000-8000-000000000021"
+      context_type: "fact"
+      validation_status: "satisfied"
+meta:
+  created_at: "2025-01-01T00:00:00Z"
+  status: "draft"

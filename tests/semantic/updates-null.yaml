@@ -1,0 +1,24 @@
+# expect-rule: output_patch_no_null ERROR
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000030"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 50
+context_validation:
+  context_outputs:
+    - action: "updates"
+      entity_type: "policy"
+      entity_id: "44444444-4444-4444-4444-444444444444"
+      entity_data:
+        attributes:
+          owner: null
+      reason: "r"
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"

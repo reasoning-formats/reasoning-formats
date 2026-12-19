@@ -1,0 +1,12 @@
+# expect-rule: no_self_relationship ERROR
+crf_version: "0.3.1"
+entity:
+  id: "5e3b0000-0000-4000-8000-000000000045"
+  type: "fact"
+  name: "Semantic fixture entity"
+  relationships:
+    - target_id: "5e3b0000-0000-4000-8000-000000000045"
+      type: "related_to"
+  provenance:
+    source: "manual"
+    created_at: "2024-01-01T00:00:00Z"

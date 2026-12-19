@@ -1,0 +1,14 @@
+# expect-rule: relationship_target_exists WARNING
+# produced_by names a decision. Relationships connect entities; the link to
+# the producing decision is provenance.source 'decision:{uuid}'.
+crf_version: "0.3.1"
+entity:
+  id: "5e3b0000-0000-4000-8000-000000000049"
+  type: "fact"
+  name: "Semantic fixture entity"
+  relationships:
+    - target_id: "550e8400-e29b-41d4-a716-446655440000"
+      type: "produced_by"
+  provenance:
+    source: "manual"
+    created_at: "2024-01-01T00:00:00Z"

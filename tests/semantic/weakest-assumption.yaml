@@ -1,0 +1,24 @@
+# expect-rule: confidence_rests_on_weakest_assumption ADVISORY
+# expect-rule: validated_assumption_confidence ADVISORY
+# expect-rule: unvalidated_critical_assumptions ADVISORY
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000056"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 90
+assumptions:
+  - description: "Weak but validated"
+    validated: true
+    confidence: 40
+  - description: "Strong but unchecked"
+    validated: false
+    confidence: 85
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"

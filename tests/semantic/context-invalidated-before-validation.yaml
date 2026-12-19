@@ -1,0 +1,60 @@
+# expect-rule: context_temporal_validity WARNING
+# An approved decision invalidates the fact on 2025-01-02; a later decision
+# still validates against it.
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000018"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "decision"
+  confidence: 50
+synthesis:
+  decision: "Fixture outcome"
+  rationale: "Fixture rationale"
+context_validation:
+  context_outputs:
+    - action: "invalidates"
+      entity_type: "fact"
+      entity_id: "5e3b0000-0000-4000-8000-000000000019"
+      reason: "Superseded by events"
+meta:
+  created_at: "2025-01-01T00:00:00Z"
+  status: "approved"
+  actors:
+    - name: "Fixture Approver"
+      role: "approver"
+  decided_at: "2025-01-02T00:00:00Z"
+---
+crf_version: "0.3.1"
+entity:
+  id: "5e3b0000-0000-4000-8000-000000000019"
+  type: "fact"
+  name: "Semantic fixture entity"
+  provenance:
+    source: "manual"
+    created_at: "2024-01-01T00:00:00Z"
+---
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000020"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 50
+context_validation:
+  validated_at: "2025-06-01T00:00:00Z"
+  context_refs:
+    - context_id: "5e3b0000-0000-4000-8000-000000000019"
+      context_type: "fact"
+      validation_status: "satisfied"
+meta:
+  created_at: "2025-06-01T00:00:00Z"
+  status: "draft"
