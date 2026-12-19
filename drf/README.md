@@ -12,7 +12,7 @@ DRF is a structured format for documenting **decisions** along with their **reas
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        DRF Document                              │
+│                        DRF Document                             │
 ├─────────────────────────────────────────────────────────────────┤
 │  decision      │ What is being decided                          │
 │  context       │ Constraints and objectives                     │
