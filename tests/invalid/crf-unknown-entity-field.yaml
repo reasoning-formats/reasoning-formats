@@ -1,4 +1,5 @@
 # expect: does not match any of the regexes
+# path: entity
 crf_version: "0.3.1"
 entity:
   id: "44444444-4444-4444-4444-444444444444"

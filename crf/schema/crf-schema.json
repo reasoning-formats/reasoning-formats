@@ -12,6 +12,11 @@
     }
   },
   "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional URI of the JSON Schema this document targets. Lets JSON and YAML tooling pin a document to the schema of its own crf_version (e.g. https://raw.githubusercontent.com/reasoning-formats/reasoning-formats/v0.4.0/crf/schema/crf-schema.json). Carries no other meaning."
+    },
     "crf_version": {
       "type": "string",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
@@ -33,6 +38,7 @@
         "id": {
           "type": "string",
           "format": "uuid",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
           "description": "Unique identifier (any RFC 4122 UUID; v4 recommended for newly generated ids)"
         },
         "type": {
@@ -86,6 +92,7 @@
               "target_id": {
                 "type": "string",
                 "format": "uuid",
+                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                 "description": "ID of the related entity"
               },
               "type": {
@@ -124,10 +131,12 @@
             "entity_id": {
               "type": "string",
               "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
               "description": "ID of the superseded entity"
             },
             "reason": {
               "type": "string",
+              "minLength": 1,
               "description": "Why this entity supersedes the previous one"
             },
             "superseded_at": {
@@ -148,7 +157,7 @@
             "source": {
               "type": "string",
               "minLength": 1,
-              "description": "Origin of this context: 'manual', 'decision:{uuid}', or 'import:{system-name}'. The 'decision:{uuid}' form is checked by scripts/validate-semantics.py."
+              "description": "Origin of this context. An open string; the registered forms are 'manual', 'decision:{uuid}', 'import:{system-name}', and an absolute URI. A 'decision:' prefix must be followed by a UUID, which scripts/validate-semantics.py checks and resolves."
             },
             "created_at": {
               "type": "string",
@@ -157,6 +166,7 @@
             },
             "created_by": {
               "type": "string",
+              "minLength": 1,
               "description": "Who or what created this entity"
             },
             "updated_at": {
@@ -166,6 +176,7 @@
             },
             "updated_by": {
               "type": "string",
+              "minLength": 1,
               "description": "Who or what last updated this entity"
             }
           }
@@ -267,15 +278,17 @@
         },
         "location": {
           "type": "string",
+          "minLength": 1,
           "description": "Geographic location or 'remote'"
         },
         "industry": {
           "type": "string",
+          "minLength": 1,
           "description": "Industry vertical"
         },
         "compliance_frameworks": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": { "type": "string", "minLength": 1 },
           "description": "Applicable compliance frameworks (SOC2, HIPAA, GDPR, etc.)"
         }
       }
@@ -308,11 +321,12 @@
         },
         "technology_stack": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": { "type": "string", "minLength": 1 },
           "description": "Technologies used (languages, frameworks, platforms)"
         },
         "hosting": {
           "type": "string",
+          "minLength": 1,
           "description": "Where the system is hosted (AWS, GCP, on-prem, etc.)"
         },
         "license": {
@@ -350,22 +364,27 @@
         },
         "scope": {
           "type": "string",
+          "minLength": 1,
           "description": "What this policy applies to (e.g., 'all production systems', 'data processing')"
         },
         "rationale": {
           "type": "string",
+          "minLength": 1,
           "description": "Why this policy exists"
         },
         "exceptions_process": {
           "type": "string",
+          "minLength": 1,
           "description": "How to request exceptions to this policy"
         },
         "owner": {
           "type": "string",
+          "minLength": 1,
           "description": "Who owns/maintains this policy"
         },
         "review_cycle": {
           "type": "string",
+          "minLength": 1,
           "description": "How often this policy is reviewed (e.g., 'quarterly', 'annually')"
         }
       }
@@ -392,6 +411,7 @@
         },
         "unit": {
           "type": "string",
+          "minLength": 1,
           "description": "Unit of measurement if applicable"
         },
         "confidence": {
@@ -402,6 +422,7 @@
         },
         "source_reference": {
           "type": "string",
+          "minLength": 1,
           "description": "Reference to authoritative source (document, system, person)"
         },
         "verified": {
@@ -433,6 +454,7 @@
         },
         "domain": {
           "type": "string",
+          "minLength": 1,
           "description": "Architectural domain (e.g., 'data', 'security', 'integration', 'infrastructure')"
         },
         "maturity": {
@@ -447,7 +469,7 @@
         },
         "alternatives": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": { "type": "string", "minLength": 1 },
           "description": "Alternative approaches that were considered"
         }
       }

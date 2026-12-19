@@ -30,6 +30,11 @@
     }
   },
   "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional URI of the JSON Schema this document targets. Lets JSON and YAML tooling pin a document to the schema of its own drf_version (e.g. https://raw.githubusercontent.com/reasoning-formats/reasoning-formats/v0.4.0/drf/schema/drf-schema.json). Carries no other meaning."
+    },
     "drf_version": {
       "type": "string",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
@@ -47,6 +52,7 @@
         "id": {
           "type": "string",
           "format": "uuid",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
           "description": "Unique identifier (any RFC 4122 UUID; v4 recommended for newly generated ids)"
         },
         "title": {
@@ -76,7 +82,8 @@
             "properties": {
               "id": {
                 "type": "string",
-                "format": "uuid"
+                "format": "uuid",
+                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
               },
               "relationship": {
                 "type": "string",
@@ -360,12 +367,12 @@
         "decision": {
           "type": "string",
           "minLength": 1,
-          "description": "The primary decision statement"
+          "description": "The outcome statement. For a rejected document, the proposal as it stood when it was rejected; the reason for rejecting it belongs in rationale."
         },
         "rationale": {
           "type": "string",
           "minLength": 1,
-          "description": "Explanation of why this decision was made"
+          "description": "Why this outcome. For a rejected document, why the proposal in 'decision' was rejected."
         },
         "follow_ups": {
           "type": "array",
@@ -450,6 +457,7 @@
               "context_id": {
                 "type": "string",
                 "format": "uuid",
+                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                 "description": "UUID of the CRF entity"
               },
               "context_type": {
@@ -509,12 +517,13 @@
               "entity_id": {
                 "type": "string",
                 "format": "uuid",
-                "description": "ID of the existing entity (required for 'updates' and 'invalidates')"
+                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "description": "ID of the existing entity. Required for 'updates' and 'invalidates'; not permitted for 'creates', whose id is entity_data.id"
               },
               "entity_data": {
                 "type": "object",
                 "minProperties": 1,
-                "description": "For 'creates': a complete CRF entity object (everything under 'entity:' in a CRF document, minus crf_version). For 'updates': a partial merge patch - only the fields being changed, merged key-by-key into the existing entity. Not permitted for 'invalidates'. See the CRF specification, section 'Context Output Semantics'."
+                "description": "For 'creates' (required): a complete CRF entity object (everything under 'entity:' in a CRF document, minus crf_version). For 'updates' (required): a partial merge patch - only the fields being changed, merged key-by-key into the existing entity; it may not contain id, type, or null values. Not permitted for 'invalidates'. See the CRF specification, section 'Context Output Semantics'."
               },
               "reason": {
                 "type": "string",
@@ -524,15 +533,24 @@
             },
             "allOf": [
               {
+                "description": "creates carries the new entity in entity_data; its id is entity_data.id, so entity_id is not used",
                 "if": {
                   "properties": { "action": { "const": "creates" } },
                   "required": ["action"]
                 },
-                "then": { "required": ["entity_data"] }
+                "then": { "required": ["entity_data"], "not": { "required": ["entity_id"] } }
+              },
+              {
+                "description": "updates names its target and carries the merge patch",
+                "if": {
+                  "properties": { "action": { "const": "updates" } },
+                  "required": ["action"]
+                },
+                "then": { "required": ["entity_id", "entity_data"] }
               },
               {
                 "if": {
-                  "properties": { "action": { "enum": ["updates", "invalidates"] } },
+                  "properties": { "action": { "const": "invalidates" } },
                   "required": ["action"]
                 },
                 "then": { "required": ["entity_id"] }
@@ -566,6 +584,11 @@
           "type": "string",
           "format": "date-time",
           "description": "When this document was last updated"
+        },
+        "decided_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the outcome was reached: the moment the decision was approved or rejected. Distinct from created_at (when the document was started) and updated_at (its last edit, which may be a later correction). Context outputs take effect as of this moment."
         },
         "status": {
           "type": "string",
