@@ -1,0 +1,46 @@
+# All three context_outputs actions in their valid forms. A draft, so the
+# outputs have not taken effect and do not change the corpus.
+drf_version: "0.3.1"
+decision:
+  id: "7a110000-0000-4000-8000-000000000007"
+  title: "Context outputs, every action"
+  intent: "Pin the payload each action takes"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "synthesis"
+  confidence: 60
+synthesis:
+  decision: "Record the new fact, update the policy owner, retire the old standard"
+  rationale: "Fixture"
+context_validation:
+  validated_at: "2026-01-02T00:00:00Z"
+  context_outputs:
+    - action: "creates"
+      entity_type: "fact"
+      entity_data:
+        id: "7a11e000-0000-4000-8000-000000000001"
+        type: "fact"
+        name: "Fixture fact"
+        attributes:
+          fact_type: "status"
+          value: "live"
+        provenance:
+          source: "decision:7a110000-0000-4000-8000-000000000007"
+          created_at: "2026-01-02T00:00:00Z"
+      reason: "The decision establishes this fact"
+    - action: "updates"
+      entity_type: "policy"
+      entity_id: "a1b1c1d1-e1f1-4a1b-8c1d-1e1f1a1b1c1f"
+      entity_data:
+        attributes:
+          owner: "Chief Risk Officer"
+      reason: "Ownership moves"
+    - action: "invalidates"
+      entity_type: "architecture"
+      entity_id: "88888888-8888-8888-8888-888888888888"
+      reason: "Replaced by the new standard"
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"

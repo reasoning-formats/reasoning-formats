@@ -1,0 +1,16 @@
+# The smallest legal document: an exploration-phase draft with explicitly
+# empty constraints and objectives and no synthesis.
+drf_version: "0.3.1"
+decision:
+  id: "7a110000-0000-4000-8000-000000000002"
+  title: "Minimal draft"
+  intent: "Show what a decision looks like on its first day"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 0
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"

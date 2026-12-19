@@ -1,0 +1,21 @@
+# 'contrafactual' is a deprecated spelling of 'counterfactual'. It must keep
+# validating until 1.0.0; it produces only the deprecated_pattern_spelling
+# advisory.
+drf_version: "0.3.1"
+decision:
+  id: "7a110000-0000-4000-8000-000000000001"
+  title: "Deprecated pattern spelling"
+  intent: "Pin backward compatibility for a pre-0.3.0 spelling"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "analysis"
+  confidence: 40
+reasoning:
+  patterns_applied:
+    - "contrafactual"
+    - "comparative"
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"

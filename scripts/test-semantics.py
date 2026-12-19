@@ -108,7 +108,7 @@ def main() -> int:
         else:
             print(f"ok    {rel}")
 
-    for path in sorted(VALID.glob("*.yaml")):
+    for path in sorted(p for p in VALID.iterdir() if p.suffix in {".yaml", ".json"}):
         checked += 1
         rel = path.relative_to(REPO_ROOT)
         docs, problems = load_fixture(path, validators)

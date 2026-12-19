@@ -19,7 +19,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT, EXAMPLE_GLOBS, load_validators, pick_kind  # noqa: E402
+from _common import REPO_ROOT, EXAMPLE_GLOBS, load_all, load_validators, pick_kind  # noqa: E402
 
 
 def main() -> int:
@@ -35,7 +35,7 @@ def main() -> int:
             rel = path.relative_to(REPO_ROOT)
             with open(path, encoding="utf-8") as f:
                 try:
-                    docs = list(yaml.safe_load_all(f))
+                    docs = list(load_all(f))
                 except yaml.YAMLError as exc:
                     print(f"FAIL  {rel}: YAML parse error: {exc}")
                     errors += 1
