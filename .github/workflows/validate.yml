@@ -46,6 +46,9 @@ jobs:
       - name: Check semantic validation rules
         run: python3 scripts/validate-semantics.py --strict
 
+      - name: Assert semantic rules fire on their fixtures
+        run: python3 scripts/test-semantics.py
+
       - name: Validate YAML embedded in documentation
         run: python3 scripts/validate-docs.py
 

@@ -1,0 +1,21 @@
+# expect-rule: output_target_resolves WARNING
+# expect-rule: output_reason_recommended ADVISORY
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000032"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 50
+context_validation:
+  context_outputs:
+    - action: "invalidates"
+      entity_type: "fact"
+      entity_id: "5e3bffff-0000-4000-8000-000000000001"
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"

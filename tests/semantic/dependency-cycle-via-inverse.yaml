@@ -1,0 +1,73 @@
+# expect-rule: circular_dependency_prevention ERROR
+# Two cycles: one spelled with depends_on both ways, one spelled with
+# depends_on and dependency_of from the same document.
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000035"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+  related_decisions:
+    - id: "5e3a0000-0000-4000-8000-000000000036"
+      relationship: "depends_on"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 50
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"
+---
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000036"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+  related_decisions:
+    - id: "5e3a0000-0000-4000-8000-000000000035"
+      relationship: "depends_on"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 50
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"
+---
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000037"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+  related_decisions:
+    - id: "5e3a0000-0000-4000-8000-000000000038"
+      relationship: "depends_on"
+    - id: "5e3a0000-0000-4000-8000-000000000038"
+      relationship: "dependency_of"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 50
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"
+---
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000038"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 50
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"

@@ -1,0 +1,18 @@
+# expect-rule: related_decision_resolves ADVISORY
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000044"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+  related_decisions:
+    - id: "5e3a0000-0000-4000-8000-000000000999"
+      relationship: "related_to"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 50
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"

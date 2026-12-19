@@ -1,0 +1,12 @@
+# expect-rule: relationship_inverse_consistency ADVISORY
+crf_version: "0.3.1"
+entity:
+  id: "5e3b0000-0000-4000-8000-000000000050"
+  type: "fact"
+  name: "Semantic fixture entity"
+  relationships:
+    - target_id: "11111111-1111-1111-1111-111111111111"
+      type: "owned_by"
+  provenance:
+    source: "manual"
+    created_at: "2024-01-01T00:00:00Z"

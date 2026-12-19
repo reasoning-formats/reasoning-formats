@@ -65,6 +65,11 @@ def pick_kind(doc) -> str | None:
     return None
 
 
+def load_all(stream):
+    """Parse every document in a YAML stream."""
+    return yaml.safe_load_all(stream)
+
+
 def iter_example_docs():
     """Yield (relative_path, doc_index, document) for every example document."""
     for pattern in EXAMPLE_GLOBS:

@@ -1,0 +1,16 @@
+# expect-rule: unique_decision_id ERROR
+# Reuses the decision.id of drf/examples/database-selection.drf.yaml.
+drf_version: "0.3.1"
+decision:
+  id: "550e8400-e29b-41d4-a716-446655440000"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 50
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"

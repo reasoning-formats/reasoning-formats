@@ -1,0 +1,10 @@
+# expect-rule: unique_entity_id ERROR
+# Reuses the entity.id of the moratorium in crf/examples/policy-no-kubernetes.crf.yaml.
+crf_version: "0.3.1"
+entity:
+  id: "44444444-4444-4444-4444-444444444444"
+  type: "policy"
+  name: "A different policy with the same id"
+  provenance:
+    source: "manual"
+    created_at: "2024-01-01T00:00:00Z"

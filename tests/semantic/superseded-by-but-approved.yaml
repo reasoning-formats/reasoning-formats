@@ -1,0 +1,40 @@
+# expect-rule: supersedes_state_consistency WARNING
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000041"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+  related_decisions:
+    - id: "5e3a0000-0000-4000-8000-000000000042"
+      relationship: "superseded_by"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "decision"
+  confidence: 50
+synthesis:
+  decision: "Fixture outcome"
+  rationale: "Fixture rationale"
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "approved"
+  actors:
+    - name: "Fixture Approver"
+      role: "approver"
+  decided_at: "2026-01-02T00:00:00Z"
+---
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000042"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 50
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"

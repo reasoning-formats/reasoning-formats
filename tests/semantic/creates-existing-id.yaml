@@ -1,0 +1,29 @@
+# expect-rule: output_creates_id_unique ERROR
+# expect-rule: output_entity_type_match WARNING
+# expect-rule: output_creates_provenance ADVISORY
+drf_version: "0.3.1"
+decision:
+  id: "5e3a0000-0000-4000-8000-000000000028"
+  title: "Semantic fixture"
+  intent: "Exercise one semantic rule"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 50
+context_validation:
+  context_outputs:
+    - action: "creates"
+      entity_type: "policy"
+      entity_data:
+        id: "44444444-4444-4444-4444-444444444444"
+        type: "fact"
+        name: "Duplicate"
+        provenance:
+          source: "decision:00000000-0000-4000-8000-000000000000"
+          created_at: "2026-01-01T00:00:00Z"
+      reason: "r"
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"
