@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/reasoning-formats/reasoning-formats/v0.4.0/drf/schema/drf-schema.json",
+  "drf_version": "0.3.1",
+  "decision": {
+    "id": "7A110000-0000-4000-8000-000000000004",
+    "title": "Approved, in JSON, pinned to its schema",
+    "intent": "Pin decided_at, the $schema key, uppercase UUIDs, and JSON input"
+  },
+  "context": { "constraints": [], "objectives": [] },
+  "cognitive_state": { "phase": "decision", "confidence": 80 },
+  "synthesis": {
+    "decision": "Adopt the thing",
+    "rationale": "It met every objective",
+    "follow_ups": [{ "action": "Roll it out", "owner": "Platform", "due_date": "2026-03-01" }],
+    "alternatives": [{ "decision": "Do nothing", "rationale_against": "Leaves the problem in place" }]
+  },
+  "meta": {
+    "created_at": "2026-01-01T00:00:00Z",
+    "decided_at": "2026-01-20T15:00:00Z",
+    "updated_at": "2026-02-01T00:00:00Z",
+    "status": "approved",
+    "actors": [{ "name": "Avery Approver", "role": "approver" }]
+  }
+}

@@ -42,7 +42,7 @@ This directory contains examples showing how [DRF](../drf) (Decision Reasoning F
 │       │    context_outputs:                                            │
 │       │      - action: creates                                         │
 │       │        entity_type: fact                                       │
-│       │        entity_data: { name: "EKS Production Live" }            │
+│       │        entity_data: { id, type, name, provenance, ... }        │
 │       │                                                                 │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
@@ -86,15 +86,17 @@ context_validation:
   context_outputs:
     - action: "creates"
       entity_type: "fact"
-      entity_data:
+      entity_data:              # a complete CRF entity
         id: "99999999-9999-4999-8999-999999999999"
-        type: fact
+        type: "fact"
         name: "EKS Production Environment"
         attributes:
-          fact_type: status
+          fact_type: "status"
           value: "production"
         provenance:
-          source: "decision:a1b2c3d4-..."  # Links back to decision
+          source: "decision:f1a2b3c4-5d6e-4f70-8a91-b2c3d4e5f601"  # this decision's own id
+          created_at: "2024-03-01T00:00:00Z"
+      reason: "The migration decision establishes the production environment"
 ```
 
 ### Output Actions

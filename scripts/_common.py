@@ -65,9 +65,50 @@ def pick_kind(doc) -> str | None:
     return None
 
 
+class Yaml12Loader(yaml.SafeLoader):
+    """A safe loader that types plain scalars the way YAML 1.2 does.
+
+    DRF and CRF documents are JSON data (see "Data Model" in the DRF
+    specification). PyYAML implements YAML 1.1, under which an unquoted
+    `yes`, `no`, `on`, or `off` is a boolean and an unquoted timestamp is a
+    datetime object - so the same document would validate differently here
+    than in any YAML 1.2 tool. This loader applies the YAML 1.2 core schema
+    instead: only true/false are booleans, only null/~ is null, integers are
+    decimal (or 0o/0x), and timestamps stay strings.
+    """
+
+
+Yaml12Loader.yaml_implicit_resolvers = {
+    key: [(tag, regexp) for tag, regexp in resolvers
+          if tag == "tag:yaml.org,2002:merge"]
+    for key, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+for _tag, _pattern, _first in (
+    ("tag:yaml.org,2002:bool", r"^(?:true|True|TRUE|false|False|FALSE)$", "tTfF"),
+    ("tag:yaml.org,2002:null", r"^(?:~|null|Null|NULL|)$", ["~", "n", "N", ""]),
+    ("tag:yaml.org,2002:int", r"^(?:[-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+)$", "-+0123456789"),
+    ("tag:yaml.org,2002:float",
+     r"^(?:[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$",
+     "-+.0123456789"),
+):
+    Yaml12Loader.add_implicit_resolver(_tag, __import__("re").compile(_pattern), list(_first))
+
+
+def _construct_int(loader, node):
+    value = loader.construct_scalar(node)
+    if value.startswith("0o"):
+        return int(value[2:], 8)
+    if value.startswith("0x"):
+        return int(value[2:], 16)
+    return int(value, 10)
+
+
+Yaml12Loader.add_constructor("tag:yaml.org,2002:int", _construct_int)
+
+
 def load_all(stream):
-    """Parse every document in a YAML stream."""
-    return yaml.safe_load_all(stream)
+    """Parse every document in a YAML (or JSON) stream as YAML 1.2 core."""
+    return yaml.load_all(stream, Loader=Yaml12Loader)
 
 
 def iter_example_docs():
@@ -76,6 +117,6 @@ def iter_example_docs():
         for path in sorted(REPO_ROOT.glob(pattern)):
             rel = path.relative_to(REPO_ROOT)
             with open(path, encoding="utf-8") as f:
-                for index, doc in enumerate(yaml.safe_load_all(f)):
+                for index, doc in enumerate(load_all(f)):
                     if doc is not None:
                         yield rel, index, doc

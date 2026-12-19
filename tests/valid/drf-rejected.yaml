@@ -1,0 +1,22 @@
+# A rejected decision: synthesis.decision is the proposal as it stood, and
+# synthesis.rationale is why it was rejected.
+drf_version: "0.3.1"
+decision:
+  id: "7a110000-0000-4000-8000-000000000005"
+  title: "Adopt a service mesh"
+  intent: "Decide whether to put a service mesh in front of every internal service"
+context:
+  constraints: []
+  objectives:
+    - description: "Mutual TLS between services"
+      priority: "must_have"
+cognitive_state:
+  phase: "decision"
+  confidence: 70
+synthesis:
+  decision: "Adopt Istio for all internal traffic"
+  rationale: "Rejected: mutual TLS is achievable with the existing ingress and a CA, at a fraction of the operational cost"
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  decided_at: "2026-01-15T00:00:00Z"
+  status: "rejected"

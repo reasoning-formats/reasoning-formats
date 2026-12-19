@@ -17,7 +17,12 @@ caught here:
    `retracted_by` that references one, which must match the schema's slug
    pattern instead.
 
-A block may opt out of both checks with a `# doc-check: skip` comment on its
+3. Context outputs. A `creates` payload must be a complete CRF entity, so every
+   `entity_data` under a `creates` action - even inside a fragment - is
+   validated against the CRF entity definition. A `decision:` provenance
+   source must carry a real UUID, like any other identifier.
+
+A block may opt out of every check with a `# doc-check: skip` comment on its
 first line - use that only for deliberately abbreviated illustrations.
 
 Usage:
@@ -32,7 +37,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT, load_validators, pick_kind  # noqa: E402
+from _common import REPO_ROOT, load_all, load_validators, pick_kind  # noqa: E402
 
 FENCE = re.compile(r"^```ya?ml[^\n]*\n(.*?)^```", re.S | re.M)
 ID_KEYS = {"id", "context_id", "target_id", "entity_id"}
@@ -73,6 +78,11 @@ def bad_ids(node, path="", parent=""):
                         uuid.UUID(value)
                     except ValueError:
                         yield here, value, "a UUID"
+            elif key == "source" and isinstance(value, str) and value.lower().startswith("decision:"):
+                try:
+                    uuid.UUID(value[len("decision:"):])
+                except ValueError:
+                    yield here, value, "'decision:' followed by a UUID"
             elif key in SLUG_KEYS and isinstance(value, str):
                 if not SLUG.match(value):
                     yield here, value, "an intervention slug"
@@ -81,6 +91,19 @@ def bad_ids(node, path="", parent=""):
     elif isinstance(node, list):
         for i, item in enumerate(node):
             yield from bad_ids(item, f"{path}[{i}]", parent)
+
+
+def created_entities(node):
+    """Yield every entity_data carried by a `creates` context output."""
+    if isinstance(node, dict):
+        for out in node.get("context_outputs") or []:
+            if isinstance(out, dict) and out.get("action") == "creates" and isinstance(out.get("entity_data"), dict):
+                yield out["entity_data"]
+        for value in node.values():
+            yield from created_entities(value)
+    elif isinstance(node, list):
+        for item in node:
+            yield from created_entities(item)
 
 
 def main() -> int:
@@ -99,7 +122,7 @@ def main() -> int:
                 continue
             blocks += 1
             try:
-                docs = [d for d in yaml.safe_load_all(body) if d is not None]
+                docs = [d for d in load_all(body) if d is not None]
             except yaml.YAMLError as exc:
                 print(f"FAIL  {rel}:{line}: YAML parse error: {str(exc).splitlines()[0]}")
                 errors += 1
@@ -112,6 +135,14 @@ def main() -> int:
                         f"is not {expected}: {value!r}"
                     )
                     errors += 1
+
+                version = (doc.get("drf_version") if isinstance(doc, dict) else None) \
+                    or validators["crf"].schema["properties"]["crf_version"]["examples"][0]
+                for entity in created_entities(doc):
+                    for error in validators["crf"].iter_errors({"crf_version": version, "entity": entity}):
+                        location = "/".join(str(p) for p in error.absolute_path)
+                        print(f"FAIL  {rel}:{line}: creates payload at {location}: {error.message[:160]}")
+                        errors += 1
 
                 kind = pick_kind(doc)
                 if kind is None:

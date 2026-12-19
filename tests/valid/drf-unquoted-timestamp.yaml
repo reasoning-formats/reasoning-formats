@@ -1,0 +1,16 @@
+# Under the JSON data model (YAML 1.2 core schema) an unquoted timestamp is a
+# string, exactly as a quoted one is. Quoting remains the convention.
+drf_version: "0.3.1"
+decision:
+  id: "7a110000-0000-4000-8000-000000000006"
+  title: "Unquoted timestamp"
+  intent: "Pin that validity does not depend on the YAML parser"
+context:
+  constraints: []
+  objectives: []
+cognitive_state:
+  phase: "exploration"
+  confidence: 10
+meta:
+  created_at: 2026-01-01T00:00:00Z
+  status: draft

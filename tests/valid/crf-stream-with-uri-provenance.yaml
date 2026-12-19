@@ -1,0 +1,33 @@
+# A multi-document stream: two entities, inverse edges, a URI provenance
+# source, an x_ attribute, and a fact whose value is an object.
+crf_version: "0.3.1"
+entity:
+  id: "7a11e000-0000-4000-8000-000000000101"
+  type: "system"
+  name: "Upstream weather model"
+  attributes:
+    system_type: "application"
+    license: "CeCILL-C"
+    x_acme_vendor: "external"
+  relationships:
+    - target_id: "7a11e000-0000-4000-8000-000000000102"
+      type: "produces"
+  provenance:
+    source: "https://example.org/models/upstream"
+    created_at: "2026-01-01T00:00:00Z"
+---
+crf_version: "0.3.1"
+entity:
+  id: "7a11e000-0000-4000-8000-000000000102"
+  type: "fact"
+  name: "Forecast skill at 48h"
+  attributes:
+    fact_type: "metric"
+    value: { "metric": "CRPS", "score": 0.41 }
+    confidence: 70
+  relationships:
+    - target_id: "7a11e000-0000-4000-8000-000000000101"
+      type: "produced_by"
+  provenance:
+    source: "import:verification-pipeline"
+    created_at: "2026-01-01T00:00:00Z"

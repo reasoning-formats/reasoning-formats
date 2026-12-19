@@ -1,0 +1,45 @@
+# x_-prefixed fields are accepted on every object, with any value.
+drf_version: "0.3.1"
+x_acme_document_class: "internal"
+decision:
+  id: "7a110000-0000-4000-8000-000000000003"
+  title: "Extensions everywhere"
+  intent: "Pin that every object accepts x_ fields"
+  x_acme_ticket: "ARCH-1"
+context:
+  constraints:
+    - description: "A constraint"
+      x_acme_owner: "legal"
+  objectives:
+    - description: "An objective"
+      x_acme_kpi: { "name": "latency", "target": 150 }
+  environment:
+    x_acme_region: "eu-west-1"
+  x_acme_note: "context-level extension"
+cognitive_state:
+  phase: "exploration"
+  confidence: 20
+  x_acme_reviewed: false
+reasoning:
+  patterns_applied:
+    - "operational"
+  x_acme_method: "pre-mortem"
+interventions:
+  - id: "int-1"
+    type: "question"
+    content: "Does anything reject an extension?"
+    impact: "No"
+    x_acme_channel: "slack"
+assumptions:
+  - description: "Extensions are opaque to validators"
+    validated: true
+    confidence: 90
+    x_acme_evidence: ["schema"]
+unresolved_tensions:
+  - description: "Extensions can drift from each other"
+    impact: "low"
+    x_acme_owner: "platform"
+meta:
+  created_at: "2026-01-01T00:00:00Z"
+  status: "draft"
+  x_acme_retention: "7y"
