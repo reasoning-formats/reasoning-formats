@@ -1,6 +1,6 @@
 # expect: does not match
 # path: decision/id
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "not-a-uuid-at-all"
   title: "Fixture decision"

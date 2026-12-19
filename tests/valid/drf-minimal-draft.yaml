@@ -1,6 +1,6 @@
 # The smallest legal document: an exploration-phase draft with explicitly
 # empty constraints and objectives and no synthesis.
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "7a110000-0000-4000-8000-000000000002"
   title: "Minimal draft"

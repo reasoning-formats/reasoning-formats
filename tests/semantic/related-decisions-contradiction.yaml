@@ -1,5 +1,5 @@
 # expect-rule: related_decisions_consistent WARNING
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "5e3a0000-0000-4000-8000-000000000033"
   title: "Semantic fixture"
@@ -21,7 +21,7 @@ meta:
   created_at: "2026-01-01T00:00:00Z"
   status: "draft"
 ---
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "5e3a0000-0000-4000-8000-000000000034"
   title: "Semantic fixture"

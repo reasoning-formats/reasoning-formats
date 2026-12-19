@@ -1,6 +1,6 @@
 # expect: should be non-empty
 # path: entity/attributes/owner
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 entity:
   id: "5b8a1f2c-9d3e-4a7b-8c6d-2e1f0a9b8c7d"
   type: "policy"

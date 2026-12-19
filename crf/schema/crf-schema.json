@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://raw.githubusercontent.com/reasoning-formats/reasoning-formats/v0.3.1/crf/schema/crf-schema.json",
+  "$id": "https://raw.githubusercontent.com/reasoning-formats/reasoning-formats/v0.4.0/crf/schema/crf-schema.json",
   "title": "CRF - Context Reasoning Format",
   "description": "A graph-based format for representing organizational context that informs and constrains decisions. Companion format to DRF (Decision Reasoning Format). A CRF document contains a single entity; multiple entities may be stored in one file as a multi-document YAML stream, where each document validates independently against this schema.",
   "type": "object",
@@ -19,9 +19,9 @@
     },
     "crf_version": {
       "type": "string",
-      "pattern": "^\\d+\\.\\d+\\.\\d+$",
-      "description": "Semantic version of the CRF schema (e.g., '0.3.1')",
-      "examples": ["0.3.1", "1.0.0"]
+      "pattern": "^0\\.4\\.(0|[1-9][0-9]*)$",
+      "description": "The CRF version this document is written for. This schema accepts the 0.4.x line only: before 1.0.0 each minor release may break documents, so a 0.3.x document is validated with the 0.3 schema (published at its own versioned URL) and migrated by following the changelog.",
+      "examples": ["0.4.0"]
     },
 
     "entity": {

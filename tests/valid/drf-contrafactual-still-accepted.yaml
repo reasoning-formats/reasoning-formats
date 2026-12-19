@@ -1,7 +1,7 @@
 # 'contrafactual' is a deprecated spelling of 'counterfactual'. It must keep
 # validating until 1.0.0; it produces only the deprecated_pattern_spelling
 # advisory.
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "7a110000-0000-4000-8000-000000000001"
   title: "Deprecated pattern spelling"

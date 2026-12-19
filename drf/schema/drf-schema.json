@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://raw.githubusercontent.com/reasoning-formats/reasoning-formats/v0.3.1/drf/schema/drf-schema.json",
+  "$id": "https://raw.githubusercontent.com/reasoning-formats/reasoning-formats/v0.4.0/drf/schema/drf-schema.json",
   "title": "DRF - Decision Reasoning Format",
   "description": "A vendor-neutral, machine-readable format for representing technical and strategic decisions with explicit reasoning. Every object in this schema is closed: unknown fields are rejected unless prefixed with 'x_'.",
   "type": "object",
@@ -37,9 +37,9 @@
     },
     "drf_version": {
       "type": "string",
-      "pattern": "^\\d+\\.\\d+\\.\\d+$",
-      "description": "Semantic version of the DRF schema (e.g., '0.3.1')",
-      "examples": ["0.3.1", "1.0.0"]
+      "pattern": "^0\\.4\\.(0|[1-9][0-9]*)$",
+      "description": "The DRF version this document is written for. This schema accepts the 0.4.x line only: before 1.0.0 each minor release may break documents, so a 0.3.x document is validated with the 0.3 schema (published at its own versioned URL) and migrated by following the changelog.",
+      "examples": ["0.4.0"]
     },
 
     "decision": {

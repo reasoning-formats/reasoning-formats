@@ -1,6 +1,6 @@
 # CRF - Context Reasoning Format
 
-**Version:** 0.3.1 (Draft)
+**Version:** 0.4.0 (Draft)
 
 A graph-based format for representing organizational context that informs and constrains decisions. Companion format to [DRF](../drf).
 
@@ -36,7 +36,7 @@ CRF models organizational knowledge as a **knowledge graph** where:
 ## Quick Example
 
 ```yaml
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 
 entity:
   id: "44444444-4444-4444-4444-444444444444"

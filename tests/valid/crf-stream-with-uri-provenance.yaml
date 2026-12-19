@@ -1,6 +1,6 @@
 # A multi-document stream: two entities, inverse edges, a URI provenance
 # source, an x_ attribute, and a fact whose value is an object.
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 entity:
   id: "7a11e000-0000-4000-8000-000000000101"
   type: "system"
@@ -16,7 +16,7 @@ entity:
     source: "https://example.org/models/upstream"
     created_at: "2026-01-01T00:00:00Z"
 ---
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 entity:
   id: "7a11e000-0000-4000-8000-000000000102"
   type: "fact"

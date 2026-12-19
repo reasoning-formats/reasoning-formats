@@ -1,6 +1,6 @@
 # expect: does not match any of the regexes
 # path: entity
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 entity:
   id: "44444444-4444-4444-4444-444444444444"
   type: "policy"

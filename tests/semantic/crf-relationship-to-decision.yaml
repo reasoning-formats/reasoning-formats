@@ -1,7 +1,7 @@
 # expect-rule: relationship_target_exists WARNING
 # produced_by names a decision. Relationships connect entities; the link to
 # the producing decision is provenance.source 'decision:{uuid}'.
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 entity:
   id: "5e3b0000-0000-4000-8000-000000000049"
   type: "fact"

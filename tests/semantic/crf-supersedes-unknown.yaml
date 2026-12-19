@@ -1,5 +1,5 @@
 # expect-rule: supersedes_creates_chain WARNING
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 entity:
   id: "5e3b0000-0000-4000-8000-000000000048"
   type: "fact"

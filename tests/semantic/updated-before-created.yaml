@@ -1,6 +1,6 @@
 # expect-rule: created_before_updated ERROR
 # expect-rule: validated_at_consistency WARNING
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "5e3a0000-0000-4000-8000-000000000004"
   title: "Semantic fixture"
