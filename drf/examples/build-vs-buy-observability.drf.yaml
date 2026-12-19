@@ -180,6 +180,7 @@ synthesis:
 
 meta:
   created_at: "2024-10-01T09:00:00Z"
+  decided_at: "2024-10-18T15:00:00Z"
   updated_at: "2024-10-18T17:00:00Z"
   status: "approved"
   actors:

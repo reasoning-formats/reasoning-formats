@@ -32,7 +32,7 @@ The answer is usually lost in Slack threads, meeting notes, or someone's memory.
 
 1. **Structured decisions** - A consistent template for documenting what was decided and why
 2. **Organizational context** - A knowledge graph of policies, systems, and constraints
-3. **Validation** - Automatic detection of conflicts between decisions and context
+3. **Validation** - Decisions record each conflict with organizational context, and tooling checks that what they reference exists, was in force, and is what they say it is
 4. **Bidirectional updates** - Decisions that produce new organizational facts
 
 ---
@@ -108,6 +108,23 @@ context_validation:
       advisory_notes: "Exception granted by VP Engineering"
 ```
 
+### Validate Your Documents
+
+```bash
+pip install -r requirements-dev.txt
+
+python3 scripts/validate.py decisions/ --context context/
+python3 scripts/validate.py my-decision.drf.yaml --format json
+```
+
+`scripts/validate.py` takes files or directories, checks every document
+against its schema and then against every [semantic
+rule](./drf/spec/validation-rules.md), and resolves references against the
+CRF documents given with `--context`. `--format json` gives machine-readable
+findings, for CI or for an agent that writes decisions and wants to check
+them. It exits non-zero when a document is invalid (and, with `--strict`, on
+warnings); advisories never fail it.
+
 ### Editor Support
 
 Name the file `<something>.drf.yaml` or `<something>.crf.yaml` and your editor
@@ -121,6 +138,18 @@ they match on, which is why it is the [recommended file
 naming](./drf/spec/drf-specification.md#file-naming) convention. It is only a
 recommendation: a document with any other name still validates, it just does not
 get picked up automatically.
+
+The catalog applies the schema of the **latest release**. A document written
+for an earlier version can pin its own schema - every release is published at
+a permanent, versioned URL - either with a modeline on its first line:
+
+```
+# yaml-language-server: $schema=https://raw.githubusercontent.com/reasoning-formats/reasoning-formats/v0.3.1/drf/schema/drf-schema.json
+drf_version: "0.3.1"
+```
+
+or, in YAML or JSON alike, with a root `$schema` field (accepted from 0.4.0).
+See [Versioning and Compatibility](./drf/spec/drf-specification.md#versioning-and-compatibility).
 
 ---
 
@@ -141,20 +170,25 @@ reasoning-formats/
 ├── integration/            # Examples using both formats together
 │   └── examples/
 │
-├── tests/invalid/          # Documents the schemas MUST reject
+├── tests/
+│   ├── invalid/            # Documents the schemas MUST reject
+│   ├── semantic/           # Documents that MUST trigger a named semantic rule
+│   └── valid/              # Edge cases that MUST keep passing
 │
 ├── DESIGN-NOTES.md         # Proposals considered and declined, and why
 │
 └── scripts/                # Validation tooling
+    ├── validate.py             # validate your own files: schema + semantics
     ├── validate-examples.py    # examples validate against the schemas
     ├── test-schemas.py         # invalid documents are actually rejected
-    ├── validate-semantics.py   # semantic rules the schemas cannot express
+    ├── validate-semantics.py   # semantic rules across the example corpus
+    ├── test-semantics.py       # each semantic rule fires on its fixture
     └── validate-docs.py        # YAML embedded in this documentation
 ```
 
 ### Validating locally
 
-All four checks run in CI on every push and pull request:
+These checks run in CI on every push and pull request:
 
 ```bash
 pip install -r requirements-dev.txt
@@ -162,6 +196,7 @@ pip install -r requirements-dev.txt
 python3 scripts/validate-examples.py      # examples match the schemas
 python3 scripts/test-schemas.py           # invalid documents are rejected
 python3 scripts/validate-semantics.py     # add --strict to fail on warnings
+python3 scripts/test-semantics.py         # semantic rules fire as specified
 python3 scripts/validate-docs.py          # YAML in the docs still validates
 ```
 
@@ -186,6 +221,9 @@ Documents **what** was decided and **why**:
 - **Tensions** - Tradeoffs acknowledged
 - **Synthesis** - Final outcome with alternatives
 
+Coming from ADRs or MADR? The [mapping table](./drf/spec/drf-specification.md#mapping-from-adr-and-madr)
+shows where each section goes.
+
 [Read the DRF documentation →](./drf)
 
 ### CRF (Context Reasoning Format)
@@ -193,7 +231,8 @@ Documents **what** was decided and **why**:
 Models organizational knowledge as a **graph**:
 
 - **Entities** - Organizations, systems, policies, facts, capabilities
-- **Relationships** - owns, depends_on, constrains, supersedes
+- **Relationships** - owns, depends_on, constrains, part_of, produces (each with its inverse)
+- **Supersession** - how context is replaced when it stops being true
 - **Validity** - Optional temporal bounds
 - **Provenance** - Where context came from
 

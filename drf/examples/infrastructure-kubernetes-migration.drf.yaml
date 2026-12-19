@@ -197,6 +197,7 @@ synthesis:
 
 meta:
   created_at: "2024-02-01T09:00:00Z"
+  decided_at: "2024-03-01T16:00:00Z"
   updated_at: "2024-03-01T17:45:00Z"
   status: "approved"
   actors:
