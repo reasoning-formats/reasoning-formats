@@ -5,5 +5,5 @@
 # timestamps in DRF/CRF documents go unvalidated. scripts/validate-examples.py
 # fails fast if it is missing.
 jsonschema==4.26.0
-PyYAML==6.0.3
+PyYAML==6.0.4
 rfc3339-validator==0.1.4
