@@ -56,9 +56,9 @@ cognitive_state:
 
 reasoning:
   patterns_applied:
-    - comparative
-    - cost_benefit
-    - risk_based
+    - "comparative"
+    - "cost_benefit"
+    - "risk_based"
   notes: "Evaluated PostgreSQL, MySQL, and MongoDB against requirements"
 
 assumptions:
@@ -80,10 +80,13 @@ synthesis:
 
 meta:
   created_at: "2024-01-15T09:00:00Z"
+  decided_at: "2024-01-20T14:00:00Z"
   status: "approved"
   actors:
     - name: "Alice Chen"
       role: "author"
+    - name: "Sam Rivera"
+      role: "approver"
 ```
 
 ---
@@ -124,7 +127,7 @@ is in [`spec/validation-rules.md`](./spec/validation-rules.md#1-lifecycle-state-
 | `draft` | Work in progress |
 | `review` | Under consideration |
 | `approved` | Accepted and active |
-| `rejected` | Not accepted |
+| `rejected` | Not accepted. `synthesis` then holds the rejected proposal and why it was rejected |
 | `superseded` | Replaced by another decision |
 | `archived` | No longer relevant |
 
@@ -176,11 +179,18 @@ The full JSON Schema is available at [`schema/drf-schema.json`](./schema/drf-sch
 Every object in the schema is **closed**: a field that is not listed here and
 does not begin with `x_` is rejected. `R` marks a required field.
 
+#### Document root
+
+| Field | | Type | Notes |
+|-------|---|------|-------|
+| `drf_version` | R | string | `0.4.x` for this version of the schema; see [Versioning and Compatibility](./spec/drf-specification.md#versioning-and-compatibility) |
+| `$schema` | | string | Optional URI of the schema the document targets, so editors apply the right version |
+
 #### `decision` — R
 
 | Field | | Type | Notes |
 |-------|---|------|-------|
-| `id` | R | UUID | Globally unique across your repository |
+| `id` | R | UUID | Globally unique across your repository. Stays the same across edits of the document - see [Document Identity](./spec/drf-specification.md#document-identity-and-revisions) |
 | `title` | R | string | 1-200 characters |
 | `intent` | R | string | What is being decided, and why it matters |
 | `domain` | | string | Free text, e.g. `architecture`, `security`, `infrastructure` |
@@ -273,16 +283,20 @@ Links the decision to CRF entities. See [Integration with CRF](#integration-with
 | `context_refs[]` | | list | Each needs `context_id`, `context_type`, `validation_status` |
 | `context_refs[].validation_status` | R | enum | `satisfied`, `violated`, `acknowledged`, `not_applicable` |
 | `context_refs[].advisory_notes` | | string | **Required** when `validation_status` is `acknowledged` |
+| `context_refs[].context_type` | R | enum | `organization`, `system`, `policy`, `fact`, `architecture`, `capability` |
+| `context_refs[].context_name` | | string | Human-readable name, for the reader |
 | `context_outputs[]` | | list | Each needs `action` + `entity_type`; the rest depends on the action |
-| `context_outputs[].action` | R | enum | `creates` (needs `entity_data`), `updates` / `invalidates` (need `entity_id`) |
+| `context_outputs[].action` | R | enum | `creates`: `entity_data` is a complete CRF entity, no `entity_id`. `updates`: `entity_id` + `entity_data` as a merge patch. `invalidates`: `entity_id` only. See [Context Output Semantics](../crf/spec/crf-specification.md#context-output-semantics) |
+| `context_outputs[].reason` | | string | Why the decision changes this context |
 
 #### `meta` — R
 
 | Field | | Type | Notes |
 |-------|---|------|-------|
-| `created_at` | R | date-time | RFC 3339 |
+| `created_at` | R | date-time | RFC 3339. When the document was started |
 | `status` | R | enum | `draft`, `review`, `approved`, `rejected`, `superseded`, `archived` |
-| `updated_at` | | date-time | Must not precede `created_at` |
+| `decided_at` | | date-time | When the outcome was reached (approved or rejected). Must not precede `created_at`; context outputs take effect as of this moment |
+| `updated_at` | | date-time | The last edit. Must not precede `created_at` |
 | `actors[]` | | list | Each needs `name` + `role`; optional `email` |
 | `actors[].role` | R | enum | `author`, `reviewer`, `approver`, `contributor`, `stakeholder` |
 | `source` | | string | Where the decision came from, e.g. `meeting`, `AI-assisted`, `document` |
@@ -291,7 +305,18 @@ Links the decision to CRF entities. See [Integration with CRF](#integration-with
 ### Extension fields
 
 Any field prefixed `x_` is accepted anywhere in the document and is not
-otherwise validated. Use a namespace: `x_mycompany_audit_id`, not `x_id`.
+otherwise validated. Use a namespace: `x_acme_audit_id`, not `x_id`.
+
+---
+
+## Validating
+
+```bash
+python3 scripts/validate.py my-decision.drf.yaml --context path/to/crf/
+```
+
+Checks the schema and every [semantic rule](./spec/validation-rules.md); see
+the [README](../README.md#validate-your-documents).
 
 ---
 
@@ -331,7 +356,7 @@ See [integration examples](../integration) for details.
 
 ## Specification
 
-For the complete specification including design principles, related work comparisons, and rationale:
+For the complete specification - the data model, versioning, document identity, a mapping from ADR and MADR, related work, and rationale:
 
 **[Read the full DRF Specification →](./spec/drf-specification.md)**
 

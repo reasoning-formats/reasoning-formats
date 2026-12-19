@@ -22,7 +22,7 @@ context:
       source: "regulatory"
       negotiable: false
     - description: "Migration must complete within Q2 2024"
-      source: "budget"
+      source: "temporal"
       negotiable: true
   objectives:
     - description: "Reduce deployment time from 45 minutes to under 10 minutes"
@@ -96,6 +96,9 @@ synthesis:
       owner: "Platform Team Lead"
     - action: "Schedule Kubernetes training for team"
       owner: "Engineering Manager"
+    - action: "Raise Kubernetes proficiency to 'advanced' and coverage to 83% (5 of 6 engineers); update the capability entity when reached, not before"
+      owner: "Engineering Manager"
+      due_date: "2024-09-30"
   alternatives:
     - decision: "Use Amazon ECS with Fargate"
       rationale_against: "Simpler but lacks Kubernetes ecosystem; Fargate pricing exceeds EKS with Karpenter"
@@ -190,8 +193,8 @@ context_validation:
           entity_id: "88888888-8888-8888-8888-888888888888"
           reason: "EKS migration decision establishes new deployment standard"
         provenance:
-          source: "decision:a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-          created_at: "2024-03-01T00:00:00Z"
+          source: "decision:f1a2b3c4-5d6e-4f70-8a91-b2c3d4e5f601"
+          created_at: "2024-03-01T16:00:00Z"
           created_by: "platform@acme.com"
         tags:
           - "architecture"
@@ -218,8 +221,8 @@ context_validation:
           confidence: 100
           verified: false
         provenance:
-          source: "decision:a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-          created_at: "2024-03-01T00:00:00Z"
+          source: "decision:f1a2b3c4-5d6e-4f70-8a91-b2c3d4e5f601"
+          created_at: "2024-03-01T16:00:00Z"
           created_by: "platform@acme.com"
         tags:
           - "eks"
@@ -227,19 +230,20 @@ context_validation:
           - "infrastructure"
       reason: "Decision approves creation of production EKS environment"
 
-    # Updates team capability expectations
+    # Updates what is true now: training has been contracted. The proficiency
+    # and coverage the team is aiming for are targets, not facts, so they are a
+    # follow-up above rather than a patch that would overstate the team today.
     - action: "updates"
       entity_type: "capability"
       entity_id: "55555555-5555-5555-5555-555555555555"
       entity_data:
         attributes:
-          proficiency: advanced  # Target after training
-          coverage: 83          # Target: 5 of 6 team members
           training_available: true
-      reason: "Decision commits to team capability investment; targets updated"
+      reason: "Decision contracts Kubernetes training and consulting support for the team"
 
 meta:
   created_at: "2024-02-01T09:00:00Z"
+  decided_at: "2024-03-01T16:00:00Z"
   updated_at: "2024-03-01T17:45:00Z"
   status: "approved"
   actors:

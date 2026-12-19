@@ -34,6 +34,6 @@ Paste the full YAML below. See [CONTRIBUTING.md](../../CONTRIBUTING.md#example-g
 
 ## Validation
 
-- [ ] I have validated this example against the relevant JSON Schema
-- [ ] IDs use UUID v4 format
+- [ ] I have validated this example with `python3 scripts/validate.py` (schema and semantic rules)
+- [ ] IDs are UUIDs (v4 recommended for new ids), not reused from existing examples
 - [ ] The file is named using kebab-case with the format suffix (e.g., `api-gateway-selection.drf.yaml`)

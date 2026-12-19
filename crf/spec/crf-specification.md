@@ -17,6 +17,26 @@ CRF (Context Reasoning Format) is a graph-based format for representing organiza
 
 ---
 
+## Conformance
+
+The key words MUST, MUST NOT, SHOULD, SHOULD NOT, RECOMMENDED, MAY, and
+OPTIONAL are to be interpreted as described in
+[RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
+
+| Document | Governs |
+|----------|---------|
+| [`crf-schema.json`](../schema/crf-schema.json) | The structure of a single CRF document. A document that fails it is not CRF |
+| [Validation rules, section 12](../../drf/spec/validation-rules.md#12-crf-entity-validation) | Semantics the schema cannot express: references, acyclicity, provenance, temporal ordering. Shared with DRF, which is why it lives under `drf/spec/` |
+| This document | The entity and relationship model, and what DRF context outputs do to the graph |
+
+CRF shares DRF's [data model](../../drf/spec/drf-specification.md#data-model)
+(JSON data, YAML read under the 1.2 core schema) and its
+[versioning](../../drf/spec/drf-specification.md#versioning-and-compatibility):
+both formats are released together and `crf_version` equals the `drf_version`
+of the same release.
+
+---
+
 ## Design Principles
 
 ### 1. Graph-Based Structure
@@ -43,10 +63,16 @@ CRF ◄────────────── DRF
 ```
 
 ### 4. Evolution via Supersession
-Context evolves through replacement, not versioning:
+When what an entity says stops being true, it is replaced, not rewritten:
 - New entities can `supersede` old ones
 - Full history maintained through supersession chains
 - No explicit version numbers
+
+An entity can still be corrected or refined in place - its owner changes, a
+missing attribute is filled in - with an `updates` output or a direct edit
+that bumps `provenance.updated_at`. The line is whether the entity would
+still describe the same thing: see
+[Update or Supersede?](#update-or-supersede).
 
 ---
 
@@ -98,7 +124,11 @@ the file, not the individual documents inside it.
 
 ### Extension Fields
 
-Fields not defined by this specification MUST use the `x_` prefix (e.g., `x_mycompany_sla`). This applies at the document root, within `entity`, and within `attributes`. Unprefixed unknown fields are rejected by the schema.
+Fields not defined by this specification MUST use the `x_` prefix, and SHOULD
+add a namespace: `x_acme_sla`, not `x_sla`. The prefix is accepted on every
+object in the format - the document root, `entity`, `attributes`, `validity`,
+`relationships[]`, `supersedes`, and `provenance` - and an unprefixed unknown
+field is rejected on every one of them.
 
 ---
 
@@ -237,11 +267,20 @@ attributes:
 |--------------|---------|-------------|
 | `owns` | `owned_by` | Ownership relationship |
 | `depends_on` | `dependency_of` | Dependency relationship |
-| `constrains` | `constrained_by` | Policy constrains entity |
-| `invalidates` | `invalidated_by` | Fact invalidates assumption |
+| `constrains` | `constrained_by` | A policy, standard, or fact limits the target |
+| `invalidates` | `invalidated_by` | The source shows the target no longer holds - a measured fact contradicting an estimated one, an audit finding retiring a standard |
 | `part_of` | `contains` | Composition relationship |
-| `produces` | `produced_by` | Decision produces context |
+| `produces` | `produced_by` | The source generates the target - a system producing a metric, a process producing a report |
 | `related_to` | `related_to` | General association (symmetric) |
+
+Every relationship connects two **entities**: `target_id` names an entity, and
+a target that is not one is reported (`relationship_target_exists`). A decision
+is not an entity. The link from an entity to the decision that created it is
+its `provenance.source` (`decision:{uuid}`), and the link from a decision to
+the entities it touched is its `context_validation`. Releases before 0.4.0
+described `produces` as "decision produces context" and `invalidates` as "fact
+invalidates assumption"; neither could be expressed, because neither end is an
+entity.
 
 ---
 
@@ -311,7 +350,24 @@ supersedes:
 **Rules:**
 - Superseded entities remain in the graph (for history)
 - Only the latest entity in a supersession chain is "active"
-- Tooling should follow supersession chains for validation
+- Tooling SHOULD follow supersession chains for validation: a decision that
+  validates against an entity which had already been superseded is reported
+  (`superseded_entity_inactive`)
+- An entity supersedes at most one other. Merging two entities into one is two
+  `invalidates` and a `creates`, with the new entity's `description` saying so
+
+### Update or Supersede?
+
+| The change | Use |
+|------------|-----|
+| A correction, or a refinement that leaves the entity describing the same thing (new owner, a missing attribute, a re-verified value) | `updates`, or a direct edit; bump `provenance.updated_at` |
+| What the entity asserts has stopped being true (a policy replaced, a standard retired, a contract renegotiated) | `invalidates` the old entity, `creates` a successor that `supersedes` it |
+| A target or plan (proficiency the team aims for, a planned migration) | Neither: a target is not a fact. Record it as a DRF follow-up, or as its own entity whose name says it is a target |
+
+Because `updates` changes an entity in place, a DRF reference records which
+entity was checked but not the state it was in. Validators report a reference
+to an entity updated after the decision validated against it
+(`context_changed_since_validation`).
 
 ---
 
@@ -369,7 +425,7 @@ context_validation:
 Note the status. The conflict here has been reviewed and accepted by someone
 with the authority to accept it, which makes it `acknowledged`, not `violated`.
 `violated` is for conflicts nobody has ruled on yet. See
-[Validation Status Values](#validation-status-values) below.
+[Validation Status Values](#validation-status-values) above.
 
 ### Producing Context (DRF → CRF)
 
@@ -404,22 +460,41 @@ different tools.
 
 | Action | `entity_id` | `entity_data` | Effect |
 |--------|-------------|---------------|--------|
-| `creates` | Not used | **Required**: a complete CRF entity | A new entity enters the graph |
+| `creates` | **Must be absent** (the id is `entity_data.id`) | **Required**: a complete CRF entity | A new entity enters the graph |
 | `updates` | **Required** | **Required**: a partial merge patch | Named fields on the existing entity are replaced |
 | `invalidates` | **Required** | **Must be absent** | The existing entity stops applying |
 
-All three requirements are enforced by the DRF schema.
+The DRF schema enforces every cell of this table. The semantic validator adds
+what a schema cannot see: that a created entity is a valid CRF entity with a
+new id, that a patch leaves a valid entity behind, and that `entity_type`
+matches.
+
+### When outputs take effect
+
+Outputs describe what the decision does to the graph **once it is made**:
+
+- They take effect when the decision's `meta.status` becomes `approved`, as of
+  `meta.decided_at` (falling back to `meta.updated_at`). A tool that applies
+  outputs MUST NOT apply those of a `draft`, `review`, or `rejected` document,
+  or of one `archived` without ever being approved.
+- Superseding a decision does not undo its outputs. A successor that wants to
+  reverse them says so with outputs of its own.
+- An applied output is recorded in the graph: the entity's
+  `provenance.updated_at` / `updated_by` are set to the moment of effect and
+  the decision, as described for each action below.
 
 ### creates
 
 `entity_data` holds everything that would appear under `entity:` in a
 standalone CRF document - `id`, `type`, `name`, and `provenance` included. It is
 a complete entity, and it MUST validate against the CRF entity definition. Do
-not include `crf_version`: the version comes from the enclosing DRF document.
+not include `crf_version`: the entity is read under the CRF version equal to the
+enclosing document's `drf_version`. Its `id` MUST NOT already exist in the
+graph.
 
 The new entity's `provenance.source` SHOULD be `decision:{uuid}` naming the
-decision that produced it, which is what makes the write path auditable in both
-directions.
+decision that produced it - this decision, not a related one - which is what
+makes the write path auditable in both directions.
 
 ### updates
 
@@ -439,30 +514,43 @@ attributes:                          attributes:               attributes:
 Because a patch is not a whole entity, `entity_data` under `updates` will not
 validate against the CRF entity definition, and is not expected to: it has no
 `id`, `type`, or `name`. The entity being changed is named by `entity_id`.
+Applying the patch also sets the entity's `provenance.updated_at` to the
+moment of effect and `provenance.updated_by` to `decision:{uuid}`.
 
-Two consequences worth stating explicitly:
+Consequences worth stating explicitly:
 
 - **Arrays are replaced, not merged.** A patch that sets `tags` replaces the
   whole list. There is no element-wise array merge, and no way to express
   "append one tag" - send the intended final list.
-- **There is no deletion syntax.** A patch cannot remove a field. If context
-  has genuinely stopped applying, `invalidates` it and `creates` a successor
-  that `supersedes` it. Supersession, not mutation, is how CRF records that
-  something is no longer true.
+- **There is no deletion syntax.** A patch cannot remove a field, and MUST NOT
+  contain `null` anywhere: under RFC 7396 null would delete, and a value one
+  tool deletes and another stores makes the document mean two things. If
+  context has genuinely stopped applying, `invalidates` it and `creates` a
+  successor that `supersedes` it. Supersession, not mutation, is how CRF
+  records that something is no longer true.
+- **`id` and `type` are fixed.** A patch MUST NOT contain them. Changing what
+  an entity is, is replacing it.
+- **The result must be valid.** The entity after the patch MUST still validate
+  against the CRF schema.
 
 ### invalidates
 
-The entity named by `entity_id` stops applying from this decision onward. It is
-not deleted: superseded and invalidated entities stay in the graph so that past
-decisions remain interpretable. `entity_data` MUST NOT be present, because
-invalidation carries no new data.
+The entity named by `entity_id` stops applying as of the decision's
+`meta.decided_at`. It is not deleted: superseded and invalidated entities stay
+in the graph so that past decisions remain interpretable. `entity_data` MUST
+NOT be present, because invalidation carries no new data.
+
+Applying an invalidation sets the entity's `validity.valid_until` to that
+moment (if it was later or absent), so a reader of the CRF graph alone can see
+it. Validators that are given the deciding DRF document treat the entity as
+ended from that moment whether or not this has been done yet.
 
 ---
 
 ## Example Workflow
 
 ```
-1. CRF contains: Policy "No Kubernetes until Q4 2024"
+1. CRF contains: Policy "No Kubernetes until mid-2024"
                     │
                     ▼
 2. DRF decision: "Migrate to EKS" references policy
@@ -498,5 +586,11 @@ CRF is **not**:
 1. **Query language** - For discovering applicable context
 2. **Import adapters** - For popular CMDBs, cloud inventories
 3. **Visualization** - Graph-based context exploration
-4. **Automated validation** - Tooling to check DRF against CRF
+4. **Conflict detection** - Today a decision's author records each conflict
+   (`validation_status`); tooling checks references, types, and validity
+   windows (`scripts/validate.py`), but does not decide whether a decision
+   conflicts with a policy
 5. **Conflict resolution** - Patterns for handling violated policies
+
+Proposals already considered and declined, with what would reopen them, are
+in [DESIGN-NOTES.md](../../DESIGN-NOTES.md).

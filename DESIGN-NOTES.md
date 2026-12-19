@@ -33,6 +33,15 @@ themselves part of the reasoning below:
 
 What shipped from that round is in the [changelog](./CHANGELOG.md) under 0.3.1.
 
+### The 0.4.0 review
+
+The entries marked *(0.4.0)* come from an adversarial review of 0.3.1 in
+December 2026: every MUST and SHOULD in the specifications checked against the
+schemas and the validator, and documents written to pass validation while
+breaking the rules. What it found and fixed is in the changelog under 0.4.0;
+what it considered and did not do is recorded here. None of the 0.3.1 entries
+below was reopened.
+
 ---
 
 ## Deferred
@@ -89,6 +98,112 @@ settled first - a free string, a typed reference, or a registry of forms.
 **Meanwhile:** the entity `description` or an `x_` field. This is stated in the
 [CRF specification](./crf/spec/crf-specification.md#provenance).
 
+### `meta.status_history` *(0.4.0)*
+
+**Asked for:** the review found approval dates recorded only in prose
+("Approved by: VP Engineering (2024-02-20)"), and `validation-rules.md` had
+already floated an optional `status_history` so a document could carry its own
+audit trail.
+
+**Chosen instead:** `meta.decided_at`, one optional timestamp for when the
+outcome was reached. It covers what the corpus needed - the date an ADR
+records, the moment context outputs take effect, the moment a validation is
+judged against - and nothing it records can contradict another field.
+
+**Why not adopted:** a history is a second, partial copy of the lifecycle
+that the document's own `meta.status` and `updated_at` already describe, and
+the two drift the first time someone edits one and not the other - the same
+objection that settled `weakest_assumption_confidence`. It would also make
+`state_transition_valid` look checkable from one file while still trusting
+whoever wrote the history. Systems that persist documents (a repository's git
+log, a document store) already hold the real history.
+
+**Reopens when:** a consumer needs to check lifecycle transitions with no
+store and no version control to observe, or a corpus shows decisions whose
+several review rounds matter and cannot be recovered from version control.
+
+### Considered options before a synthesis exists *(0.4.0)*
+
+**Observed:** `draft-vector-database-evaluation.drf.yaml` names its three
+candidates only in `phase_notes` prose, because `synthesis.alternatives` cannot
+exist until there is a `synthesis.decision`.
+
+**Why not adopted:** a parallel `options[]` block is the shape rejected below
+for `retracted_positions[]`: it duplicates `alternatives[]` and makes every
+consumer read two arrays to enumerate the option space. The consistent fix
+would be letting a partial `synthesis` exist during exploration, which changes
+what `synthesis` means and needs its own proposal.
+
+**Reopens when:** a second corpus of in-progress decisions shows the need, and
+a design is proposed that keeps one list of options for the document's whole
+life.
+
+### Targets alongside current state on CRF entities *(0.4.0)*
+
+**Observed:** an integration example patched a capability's `proficiency` to
+the level the team was *aiming* for, and `capability-ml-engineering.crf.yaml`
+carries `x_acme_current_state` / `x_acme_desired_state`. CRF can say what is
+true but not what is intended.
+
+**Why not adopted:** "target" cuts across every entity type (a target budget,
+a planned system status, a desired policy), so a per-attribute fix would grow
+the ontology one field at a time - the objection recorded for the ownership
+axis above. 0.4.0 instead documents that a target is not a fact
+([Update or Supersede?](./crf/spec/crf-specification.md#update-or-supersede))
+and fixes the example.
+
+**Reopens when:** the fixed-core-or-profiles question under the ownership
+entry is answered, or a second corpus needs targets.
+
+### A positive-consequences field *(0.4.0)*
+
+**Observed while mapping MADR:** MADR records positive and negative
+consequences; DRF has `unresolved_tensions[]` for the negative and
+`follow_ups[]` for follow-up work, but no field for the good outcomes
+expected.
+
+**Why not adopted:** the expected benefits of a choice are its rationale, and
+`synthesis.rationale` already holds them. A separate list would compete with
+it. The mapping in the DRF specification says where they go.
+
+**Reopens when:** migrated ADR corpora show the rationale field overloaded
+with consequence lists that tooling needs to read item by item.
+
+### Pinning the state of a referenced entity *(0.4.0)*
+
+**Observed:** `updates` changes an entity in place, so a `context_refs[]`
+entry records which entity a decision checked but not the state it was in.
+
+**Shipped instead:** the advisory `context_changed_since_validation`, which
+compares the entity's `provenance.updated_at` with the moment of validation.
+
+**Why not adopted:** pinning (a per-reference revision, or a hash of the
+entity) needs CRF entities to have revisions, which they deliberately do not
+- supersession is the versioning mechanism.
+
+**Reopens when:** an adopter needs to prove which exact state of an entity a
+decision was validated against, for audit, and the advisory is not enough.
+
+### Moving the schemas to JSON Schema 2020-12 *(0.4.0)*
+
+**Why not now:** the review's real problem with draft-07 - that `format: uuid`
+is not a draft-07 format, so identifiers went unchecked by other validators -
+is fixed with `pattern`. Draft-07 is the dialect editors and language servers
+support most completely, and editor support is how most people meet these
+schemas.
+
+**Reopens when:** the RedHat YAML language server and SchemaStore support
+2020-12 as fully as draft-07, or the schemas need something only 2020-12 has
+(`unevaluatedProperties`, `$dynamicRef`).
+
+### Multiple supersession on one CRF entity *(0.4.0)*
+
+`entity.supersedes` names a single entity. A merge of two policies is recorded
+as two `invalidates` and one `creates`, stated in the CRF specification.
+
+**Reopens when:** a corpus shows merges often enough that the invalidate-and-
+create pattern loses information readers need.
+
 ---
 
 ## Rejected
@@ -142,6 +257,31 @@ the field explicitly open and tooling told to treat unknown values as valid.
 An advisory that reports *mutually inconsistent* sources within one corpus -
 `technical` alongside `tecnico`, say - remains a reasonable future addition, and
 is a different thing from constraining the vocabulary.
+
+### Relationships that point at decisions *(0.4.0)*
+
+`produces` was described as "decision produces context" and `invalidates` as
+"fact invalidates assumption", but neither end is a CRF entity, so neither
+could be written without failing `relationship_target_exists`. Letting
+`target_id` resolve to a decision would make the context graph depend on the
+decision corpus and give two places to record one link. 0.4.0 instead defines
+both relationships between entities; the entity-to-decision link is
+`provenance.source: "decision:{uuid}"`, and the decision-to-entity link is
+`context_validation`.
+
+Not reopening unless CRF gains a decision entity type, which would be a
+different proposal.
+
+### Deleting fields with `null` in an `updates` patch *(0.4.0)*
+
+RFC 7396 merge patches delete a field set to `null`. CRF patches forbid `null`
+instead: deletion would let a decision silently remove what the graph knew,
+where the format's answer to "this stopped being true" is supersession, which
+keeps the history. Forbidding it, rather than leaving it undefined, is what
+stops two tools reading one document two ways.
+
+**Reopens when:** a corpus needs to remove an optional attribute that was
+simply wrong, often enough that invalidate-and-recreate is a real burden.
 
 ### Expanding the `interventions[].type` enum
 

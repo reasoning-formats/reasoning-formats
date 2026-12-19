@@ -40,13 +40,13 @@ crf_version: "0.3.1"
 
 entity:
   id: "44444444-4444-4444-4444-444444444444"
-  type: policy
+  type: "policy"
   name: "Kubernetes Migration Moratorium"
   description: "No Kubernetes until security audit complete"
 
   attributes:
-    policy_type: architectural
-    enforcement: mandatory
+    policy_type: "architectural"
+    enforcement: "mandatory"
     scope: "All production workloads"
     rationale: "Pending security team readiness assessment"
     owner: "VP Engineering"
@@ -57,7 +57,7 @@ entity:
 
   relationships:
     - target_id: "33333333-3333-3333-3333-333333333333"
-      type: constrains
+      type: "constrains"
       description: "Applies to production infrastructure"
 
   provenance:
@@ -165,11 +165,14 @@ attributes:
 |--------------|---------|-------------|
 | `owns` | `owned_by` | Ownership |
 | `depends_on` | `dependency_of` | Dependency |
-| `constrains` | `constrained_by` | Policy applies to |
-| `invalidates` | `invalidated_by` | Fact invalidates assumption |
+| `constrains` | `constrained_by` | A policy, standard, or fact limits the target |
+| `invalidates` | `invalidated_by` | The source shows the target no longer holds |
 | `part_of` | `contains` | Composition |
-| `produces` | `produced_by` | Decision creates context |
+| `produces` | `produced_by` | The source generates the target (a system producing a metric) |
 | `related_to` | `related_to` | General association |
+
+Relationships connect entities. A decision is not an entity: an entity links to
+the decision that created it through `provenance.source: "decision:{uuid}"`.
 
 ---
 
@@ -204,6 +207,8 @@ supersedes:
 
 - Old entity remains in graph (history)
 - Only latest in chain is "active"
+- A correction updates an entity in place; a change in what is true supersedes
+  it. See [Update or Supersede?](./spec/crf-specification.md#update-or-supersede)
 
 ---
 
@@ -271,3 +276,7 @@ The full JSON Schema is available at [`schema/crf-schema.json`](./schema/crf-sch
 ## Specification
 
 See [`spec/crf-specification.md`](./spec/crf-specification.md) for the complete specification.
+The semantic rules for CRF entities are in section 12 of the
+[validation rules](../drf/spec/validation-rules.md#12-crf-entity-validation),
+shared with DRF. Validate your own entities with
+`python3 scripts/validate.py my-context/` (see the [README](../README.md#validate-your-documents)).

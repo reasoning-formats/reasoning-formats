@@ -20,11 +20,11 @@ entity:
     hosting: "AWS us-east-1 (primary), us-west-2 (failover)"
     data_classification: "restricted"
     license: "proprietary"
-    x_sla:
+    x_acme_sla:
       availability: "99.99%"
       rto_minutes: 15
       rpo_minutes: 1
-    x_integrations:
+    x_acme_integrations:
       - name: "Stripe"
         type: "payment_processor"
         criticality: "critical"
@@ -34,10 +34,10 @@ entity:
       - name: "Avalara"
         type: "tax_calculation"
         criticality: "high"
-    x_compliance:
+    x_acme_compliance:
       - "PCI DSS Level 1"
       - "SOC 2 Type II"
-    x_security:
+    x_acme_security:
       encryption_at_rest: true
       encryption_in_transit: true
       key_management: "AWS KMS with annual rotation"
@@ -86,8 +86,8 @@ entity:
     org_type: "team"
     headcount: 8
     location: "Remote (US + EU)"
-    x_on_call: true
-    x_on_call_rotation: "weekly"
+    x_acme_on_call: true
+    x_acme_on_call_rotation: "weekly"
 
   relationships:
     - target_id: "11111111-1111-1111-1111-111111111111"
@@ -142,9 +142,9 @@ entity:
       4. Documentation in annual Report on Compliance (ROC)
     owner: "CISO"
     review_cycle: "annual"
-    x_last_audit: "2024-09-15"
-    x_next_audit: "2025-09-15"
-    x_auditor: "Coalfire Systems"
+    x_acme_last_audit: "2024-09-15"
+    x_acme_next_audit: "2025-09-15"
+    x_acme_auditor: "Coalfire Systems"
 
   validity:
     valid_from: "2023-01-01T00:00:00Z"

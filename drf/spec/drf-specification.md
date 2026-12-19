@@ -34,10 +34,18 @@ about which one governs what:
 |----------|---------|
 | [`drf-schema.json`](../schema/drf-schema.json) | The structure of a single document: which fields exist, their types, which are required. A document that fails this schema is not DRF |
 | [`validation-rules.md`](./validation-rules.md) | Semantics the schema cannot express: lifecycle transitions, cross-document references, temporal ordering, uniqueness |
-| This document | Purpose, design rationale, and how DRF relates to adjacent formats |
+| [CRF specification](../../crf/spec/crf-specification.md), "Context Output Semantics" | What `context_validation.context_outputs` does to the context graph, and when |
+| This document | Purpose, the data model, versioning, document identity, and how DRF relates to adjacent formats |
 
 Where this document and the schema appear to disagree, the schema wins, and the
-disagreement is a bug worth reporting. A per-field reference is maintained in
+disagreement is a bug worth reporting.
+
+The schema uses JSON Schema draft-07, in which `format` is an annotation that a
+validator may or may not check. Every constraint conformance depends on is
+therefore also stated with `pattern`, `type`, or `enum`: a document that
+passes any draft-07 validator, with or without format checking, has the
+structure DRF requires. Validators SHOULD still enable format checking, which
+additionally checks timestamps and dates. A per-field reference is maintained in
 the [DRF README](../README.md#field-reference).
 
 ---
@@ -130,6 +138,8 @@ context_validation:       # optional; links the decision to CRF entities
 
 meta:
   created_at:
+  decided_at:             # when the outcome was reached
+  updated_at:
   status:
   actors:
   source:
@@ -138,6 +148,86 @@ meta:
 This structure is illustrative; the [JSON Schema](../schema/drf-schema.json)
 defines required vs optional fields, and the
 [field reference](../README.md#field-reference) documents each one.
+
+---
+
+## Data Model
+
+A DRF document is **JSON data**: objects, arrays, strings, numbers, booleans,
+and null. YAML is the usual way to write it, and is read under the YAML 1.2
+core schema, so that a document means the same thing in every parser:
+
+- Only `true` and `false` are booleans. An unquoted `yes`, `no`, `on`, or `off`
+  is a string - which, in a boolean field, is a schema error.
+- Timestamps and dates are **strings** in RFC 3339 form. An unquoted timestamp
+  is still a string under YAML 1.2; a YAML 1.1 parser (PyYAML, for one) would
+  turn it into a date object instead, so timestamps SHOULD be quoted.
+- YAML tags, and any construct with no JSON equivalent, MUST NOT be used.
+
+Quoting every string value, as the examples in this repository do, makes a
+document read the same under YAML 1.1 and 1.2. The repository's tooling parses
+with a YAML 1.2 core-schema loader.
+
+---
+
+## Versioning and Compatibility
+
+DRF and CRF are versioned **together**: a given release defines both, and
+`drf_version` and `crf_version` carry the same version number. A CRF entity
+embedded in a DRF document (`context_outputs[].entity_data`) is interpreted
+under the CRF version equal to the document's `drf_version`.
+
+Versions follow [Semantic Versioning](https://semver.org/). Before 1.0.0, a
+**minor** release may break documents valid under the previous minor (0.3 to
+0.4); a patch release does not. Accordingly:
+
+- Each schema accepts only its own minor line: the 0.4 schema requires
+  `drf_version` to match `0.4.x`. A 0.3.x document is validated with the 0.3
+  schema, never with the 0.4 one, and is migrated by following the changelog
+  and changing its version field.
+- A consumer selects the schema by the document's `major.minor`, and SHOULD
+  report a document whose version is newer than any it supports rather than
+  validating it against an older schema.
+- Every released schema is published at a URL that never changes:
+  `https://raw.githubusercontent.com/reasoning-formats/reasoning-formats/v{version}/drf/schema/drf-schema.json`,
+  which is also its `$id`.
+- A document MAY name its schema in a root `$schema` field, so that editors
+  and generic validators apply the right version without guessing from the
+  filename.
+
+---
+
+## Document Identity and Revisions
+
+`decision.id` identifies a **decision**, not a revision of a file. Editing a
+document - adding an intervention, moving it from `review` to `approved`,
+fixing a typo - keeps its id; `meta.updated_at` records the edit. This is what
+lets the lifecycle in the validation rules be observed over time.
+
+Once a decision is `approved`, its outcome does not change in place. A
+different outcome is a different decision: a new document with a new id, that
+`supersedes` the old one, which becomes `superseded`. Corrections that leave
+the outcome as it was are ordinary edits.
+
+Two documents describing the same decision - a standalone version and a
+context-aware version, say - are still two documents, with two ids, linked by
+`related_to`.
+
+### Timestamps
+
+| Field | Meaning |
+|-------|---------|
+| `meta.created_at` | When the document was started |
+| `meta.decided_at` | When the outcome was reached: the decision was approved or rejected. Context outputs take effect as of this moment |
+| `meta.updated_at` | The last edit, which may postdate the decision (a correction, a link to a successor) |
+| `context_validation.validated_at` | When the decision was checked against its context |
+
+### Rejected Decisions
+
+A `rejected` document still records a `synthesis`. Its `decision` is the
+proposal as it stood when it was rejected, and its `rationale` is why it was
+rejected; the case that had been made *for* it stays in `reasoning`,
+`assumptions`, and the interventions.
 
 ---
 
@@ -288,6 +378,38 @@ ADRs are prose-based markdown documents popularized by Michael Nygard. DRF provi
 - **Machine-readable structure**: Every field is typed and validatable
 - **Reasoning patterns**: Explicit vocabulary for how decisions were reasoned
 - **Context integration**: CRF links decisions to organizational facts and policies
+
+### Mapping from ADR and MADR
+
+A team with existing ADRs - [Nygard's format](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
+or [MADR](https://adr.github.io/madr/) - can carry each section into DRF:
+
+| ADR / MADR | DRF | Notes |
+|------------|-----|-------|
+| Title | `decision.title` | |
+| Status: proposed | `meta.status: review` (or `draft`) | |
+| Status: accepted | `meta.status: approved` | |
+| Status: rejected | `meta.status: rejected` | |
+| Status: deprecated | `meta.status: archived` | DRF has no separate "deprecated"; an outcome that stopped applying without a successor is archived |
+| Status: superseded by ADR-N | `meta.status: superseded` + `related_decisions` `superseded_by` | |
+| Date / `date` | `meta.decided_at` | `meta.created_at` is when the record was started |
+| `decision-makers` | `meta.actors[]` with role `approver` | |
+| `consulted` / `informed` | `meta.actors[]` with role `contributor` / `stakeholder` | |
+| Context and Problem Statement | `decision.intent`, `context.environment` | |
+| Decision Drivers | `context.constraints[]` (hard) and `context.objectives[]` (goals, with priority) | |
+| Considered Options | the chosen option in `synthesis.decision`; the others in `synthesis.alternatives[]` | |
+| Decision Outcome | `synthesis.decision` + `synthesis.rationale` | |
+| Pros and Cons of the Options | `synthesis.alternatives[].rationale_against`, `unresolved_tensions[]` | DRF records why each option lost, not a symmetric pros/cons table |
+| Consequences (negative) | `unresolved_tensions[]` | With `impact` and `mitigation` |
+| Consequences (follow-up work) | `synthesis.follow_ups[]` | |
+| Confirmation | `synthesis.follow_ups[]` | |
+| More Information / links to ADRs | `decision.related_decisions[]` | |
+
+What has no ADR counterpart is the reasoning itself: `cognitive_state`,
+`reasoning.patterns_applied`, `interventions`, and `assumptions` with their
+confidence. A migrated ADR is valid DRF without them, but those are the fields
+the format exists for. Positive consequences have no field of their own; they
+belong in `synthesis.rationale`.
 
 ### Decision Model and Notation (DMN)
 

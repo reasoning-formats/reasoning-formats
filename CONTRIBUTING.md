@@ -45,7 +45,11 @@ Examples live in `drf/examples/`, `crf/examples/`, and `integration/examples/`. 
 ### YAML Formatting
 
 - Use 2-space indentation (no tabs)
-- Quote all string values (e.g., `title: "My Decision"`)
+- Quote all string values (e.g., `title: "My Decision"`). Documents are JSON
+  data read under the YAML 1.2 core schema, and quoting keeps them meaning the
+  same thing in YAML 1.1 parsers too - see the
+  [data model](./drf/spec/drf-specification.md#data-model)
+- Namespace extension fields: `x_acme_sla`, not `x_sla`
 - Use blank lines to separate top-level sections
 - Include the version field at the top (`drf_version: "0.3.1"` or `crf_version: "0.3.1"`)
 - CRF files may contain multiple entities as a multi-document YAML stream (separated by `---`); each document must carry its own `crf_version` and validate independently
@@ -98,14 +102,19 @@ pip install -r requirements-dev.txt
 > reports success has not actually validated a single timestamp.
 > `validate-examples.py` exits rather than report a success it cannot back up.
 
-Then run the same four checks CI runs:
+Then run the same checks CI runs:
 
 ```bash
 python3 scripts/validate-examples.py       # examples match the schemas
 python3 scripts/test-schemas.py            # tests/invalid/ is still rejected
 python3 scripts/validate-semantics.py --strict   # cross-document semantic rules
+python3 scripts/test-semantics.py          # tests/semantic/ and tests/valid/
 python3 scripts/validate-docs.py           # YAML inside Markdown still validates
+python3 scripts/validate.py drf/examples crf/examples integration/examples --strict --quiet
 ```
+
+To check a single new example, `python3 scripts/validate.py path/to/example.drf.yaml
+--context crf/examples` runs the schema and every semantic rule on it.
 
 `validate-semantics.py` reports three severities. `ERROR` always fails.
 `WARNING` fails under `--strict`, which is what CI uses. `ADVISORY` is
@@ -113,14 +122,28 @@ informational -- use `--quiet` to hide it while you work.
 
 **If you change a schema, add a rejection fixture.** `tests/invalid/` holds
 documents that MUST fail validation, each declaring the message it expects on
-its first line:
+its first line and where in the document the error must be reported on its
+second:
 
 ```yaml
 # expect: 'provenance' is a required property
+# path: entity
 ```
 
 Without a fixture, a future change that accidentally loosens the schema will
 pass CI unnoticed. This is not optional for schema PRs.
+
+**If you add or change a semantic rule, add a fixture to `tests/semantic/`**,
+naming the rule and severity it must produce:
+
+```yaml
+# expect-rule: retracted_by_resolves ERROR
+```
+
+`scripts/test-semantics.py` fails if a rule marked `(semantic)` in
+`drf/spec/validation-rules.md` has no fixture. Behaviour that must keep
+working - a deprecated value that is still accepted, an edge case the format
+allows - goes in `tests/valid/`, which must pass with no ERROR or WARNING.
 
 ### Using a generic validator
 
@@ -131,7 +154,8 @@ For a single-document file you can also use a generic validator:
 check-jsonschema --schemafile drf/schema/drf-schema.json drf/examples/your-example.drf.yaml
 ```
 
-Note that generic validators reject multi-document YAML streams; use the script for CRF files containing multiple entities.
+A generic validator checks the schema only, not the semantic rules, and may
+not handle multi-document YAML streams; `scripts/validate.py` does both.
 
 Make sure your example validates cleanly before submitting a PR. Continuous integration runs the same script on every push and pull request, so invalid examples will fail the build.
 

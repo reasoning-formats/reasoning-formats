@@ -61,9 +61,9 @@ context_validation:
   validated_at: "2024-02-28T10:00:00Z"
   context_refs:
     - context_id: "44444444-4444-4444-4444-444444444444"
-      context_type: policy
+      context_type: "policy"
       context_name: "Kubernetes Migration Moratorium"
-      validation_status: acknowledged
+      validation_status: "acknowledged"
       advisory_notes: "Exception approved by VP Engineering"
 ```
 
@@ -104,8 +104,11 @@ context_validation:
 | Action | Description |
 |--------|-------------|
 | `creates` | Decision creates new context entity |
-| `updates` | Decision modifies existing entity |
+| `updates` | Decision corrects or refines an existing entity (a merge patch) |
 | `invalidates` | Decision makes entity no longer valid |
+
+Outputs take effect only once the decision is approved, as of its
+`meta.decided_at`. See [Context Output Semantics](../crf/spec/crf-specification.md#context-output-semantics).
 
 ---
 
@@ -113,7 +116,7 @@ context_validation:
 
 ```
 1. CONTEXT EXISTS
-   Policy: "No Kubernetes until Q4 2024"
+   Policy: "No Kubernetes until mid-2024"
 
               │
               ▼
@@ -221,6 +224,9 @@ A time-critical security decision showing:
 
 ## Related Documentation
 
-- [DRF Specification](../drf/README.md)
-- [CRF Specification](../crf/README.md)
+- [DRF overview](../drf/README.md) and [specification](../drf/spec/drf-specification.md)
+- [CRF overview](../crf/README.md) and [specification](../crf/spec/crf-specification.md)
 - [Validation Rules](../drf/spec/validation-rules.md) (includes context validation rules)
+
+Validate a decision against its context with
+`python3 scripts/validate.py my-decision.drf.yaml --context crf/examples/`.
