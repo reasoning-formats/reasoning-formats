@@ -1,7 +1,7 @@
 # expect-rule: confidence_rests_on_weakest_assumption ADVISORY
 # expect-rule: validated_assumption_confidence ADVISORY
 # expect-rule: unvalidated_critical_assumptions ADVISORY
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "5e3a0000-0000-4000-8000-000000000056"
   title: "Semantic fixture"

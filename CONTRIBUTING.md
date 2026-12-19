@@ -51,7 +51,7 @@ Examples live in `drf/examples/`, `crf/examples/`, and `integration/examples/`. 
   [data model](./drf/spec/drf-specification.md#data-model)
 - Namespace extension fields: `x_acme_sla`, not `x_sla`
 - Use blank lines to separate top-level sections
-- Include the version field at the top (`drf_version: "0.3.1"` or `crf_version: "0.3.1"`)
+- Include the version field at the top (`drf_version: "0.4.0"` or `crf_version: "0.4.0"`)
 - CRF files may contain multiple entities as a multi-document YAML stream (separated by `---`); each document must carry its own `crf_version` and validate independently
 
 ### IDs

@@ -1,7 +1,7 @@
 # expect-rule: output_creates_id_unique ERROR
 # expect-rule: output_entity_type_match WARNING
 # expect-rule: output_creates_provenance ADVISORY
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "5e3a0000-0000-4000-8000-000000000028"
   title: "Semantic fixture"

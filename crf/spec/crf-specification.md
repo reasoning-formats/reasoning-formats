@@ -1,6 +1,6 @@
 # CRF - Context Reasoning Format
 
-**Version:** 0.3.1
+**Version:** 0.4.0
 **Status:** Draft
 **Companion to:** DRF (Decision Reasoning Format)
 
@@ -87,7 +87,7 @@ A CRF document contains exactly one `entity`. This keeps each document independe
 Related entities MAY be stored in a single file as a **multi-document YAML stream**, with documents separated by `---`:
 
 ```yaml
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 entity:
   id: "11111111-1111-1111-1111-111111111111"
   type: "organization"
@@ -96,7 +96,7 @@ entity:
     source: "manual"
     created_at: "2024-01-01T00:00:00Z"
 ---
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 entity:
   id: "22222222-2222-2222-2222-222222222222"
   type: "organization"

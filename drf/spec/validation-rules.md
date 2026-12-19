@@ -1,6 +1,6 @@
 # DRF and CRF Validation Rules
 
-**Version:** 0.3.1
+**Version:** 0.4.0
 **Status:** Draft
 
 This document defines the semantic validation rules for DRF and CRF documents

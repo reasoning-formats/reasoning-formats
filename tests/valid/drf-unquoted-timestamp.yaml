@@ -1,6 +1,6 @@
 # Under the JSON data model (YAML 1.2 core schema) an unquoted timestamp is a
 # string, exactly as a quoted one is. Quoting remains the convention.
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "7a110000-0000-4000-8000-000000000006"
   title: "Unquoted timestamp"

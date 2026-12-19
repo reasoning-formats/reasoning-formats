@@ -1,5 +1,5 @@
 # expect-rule: superseded_entity_inactive ADVISORY
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 entity:
   id: "5e3b0000-0000-4000-8000-000000000023"
   type: "fact"
@@ -8,7 +8,7 @@ entity:
     source: "manual"
     created_at: "2024-01-01T00:00:00Z"
 ---
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 entity:
   id: "5e3b0000-0000-4000-8000-000000000024"
   type: "fact"
@@ -20,7 +20,7 @@ entity:
     source: "manual"
     created_at: "2024-01-01T00:00:00Z"
 ---
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "5e3a0000-0000-4000-8000-000000000025"
   title: "Semantic fixture"

@@ -1,5 +1,5 @@
 # x_-prefixed fields are accepted on every object, with any value.
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 x_acme_document_class: "internal"
 decision:
   id: "7a110000-0000-4000-8000-000000000003"

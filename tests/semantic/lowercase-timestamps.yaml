@@ -1,7 +1,7 @@
 # expect-rule: created_before_updated ERROR
 # RFC 3339 allows a lowercase t and z. The schema accepts them, so the
 # ordering rules must not silently skip them.
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "5e3a0000-0000-4000-8000-000000000005"
   title: "Semantic fixture"

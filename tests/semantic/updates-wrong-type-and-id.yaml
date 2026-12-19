@@ -1,6 +1,6 @@
 # expect-rule: output_entity_type_match WARNING
 # expect-rule: output_patch_immutable_fields ERROR
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "5e3a0000-0000-4000-8000-000000000029"
   title: "Semantic fixture"

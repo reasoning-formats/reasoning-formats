@@ -1,6 +1,6 @@
 # DRF - Decision Reasoning Format
 
-**Version:** 0.3.1 (Draft)
+**Version:** 0.4.0 (Draft)
 
 A vendor-neutral, machine-readable format for representing technical and strategic decisions with explicit reasoning.
 
@@ -30,7 +30,7 @@ DRF is a structured format for documenting **decisions** along with their **reas
 ## Quick Example
 
 ```yaml
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 
 decision:
   id: "550e8400-e29b-41d4-a716-446655440000"

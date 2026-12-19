@@ -1,6 +1,6 @@
 # A rejected decision: synthesis.decision is the proposal as it stood, and
 # synthesis.rationale is why it was rejected.
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "7a110000-0000-4000-8000-000000000005"
   title: "Adopt a service mesh"

@@ -1,6 +1,6 @@
 # DRF — Decision Reasoning Format
 
-**Draft Specification v0.3.1**
+**Draft Specification v0.4.0**
 
 ---
 
@@ -446,7 +446,7 @@ DRF is expected to evolve through:
 
 ## Status
 
-This document represents **DRF Draft v0.3.1**.
+This document represents **DRF Draft v0.4.0**.
 
 The goal of this phase is to stabilize the core concepts and structure before formal versioning.
 

@@ -1,6 +1,6 @@
 # expect-rule: phase_status_consistency ADVISORY
 # expect-rule: approved_synthesis_complete ADVISORY
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "5e3a0000-0000-4000-8000-000000000054"
   title: "Semantic fixture"

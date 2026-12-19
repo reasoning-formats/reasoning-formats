@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/reasoning-formats/reasoning-formats/v0.4.0/drf/schema/drf-schema.json",
-  "drf_version": "0.3.1",
+  "drf_version": "0.4.0",
   "decision": {
     "id": "7A110000-0000-4000-8000-000000000004",
     "title": "Approved, in JSON, pinned to its schema",

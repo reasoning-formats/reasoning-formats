@@ -1,4 +1,4 @@
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 
 entity:
   id: "a1b1c1d1-e1f1-4a1b-8c1d-1e1f1a1b1c1d"
@@ -74,7 +74,7 @@ entity:
 
 ---
 # Payments Engineering Team
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 
 entity:
   id: "a1b1c1d1-e1f1-4a1b-8c1d-1e1f1a1b1c1e"
@@ -109,7 +109,7 @@ entity:
 
 ---
 # PCI DSS Compliance Policy
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 
 entity:
   id: "a1b1c1d1-e1f1-4a1b-8c1d-1e1f1a1b1c1f"

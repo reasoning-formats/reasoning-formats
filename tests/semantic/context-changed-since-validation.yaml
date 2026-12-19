@@ -1,5 +1,5 @@
 # expect-rule: context_changed_since_validation ADVISORY
-crf_version: "0.3.1"
+crf_version: "0.4.0"
 entity:
   id: "5e3b0000-0000-4000-8000-000000000021"
   type: "fact"
@@ -9,7 +9,7 @@ entity:
     created_at: "2024-01-01T00:00:00Z"
     updated_at: "2025-06-01T00:00:00Z"
 ---
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "5e3a0000-0000-4000-8000-000000000022"
   title: "Semantic fixture"

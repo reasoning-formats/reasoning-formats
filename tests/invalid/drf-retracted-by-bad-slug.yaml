@@ -1,6 +1,6 @@
 # expect: does not match '^[A-Za-z0-9][A-Za-z0-9._-]*$'
 # path: synthesis/alternatives/0/retracted_by
-drf_version: "0.3.1"
+drf_version: "0.4.0"
 decision:
   id: "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
   title: "Fixture decision"
