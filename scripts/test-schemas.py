@@ -7,9 +7,15 @@ its `additionalProperties: false`, would still pass. These fixtures pin the
 rejections, so loosening a schema by accident fails the build.
 
 Each fixture is a single YAML document whose first line declares the substring
-its rejection message must contain:
+its rejection message must contain, and whose second line declares where in
+the document that error must be reported:
 
     # expect: 'provenance' is a required property
+    # path: entity
+
+The path is the error's location as `a/b/0/c`, or `<root>`. Matching both the
+message and the location means a fixture cannot keep passing because some
+*other* defect in it happens to produce a similar message.
 
 Usage:
     python3 scripts/test-schemas.py
@@ -28,6 +34,7 @@ from _common import REPO_ROOT, load_validators, pick_kind  # noqa: E402
 
 FIXTURES = REPO_ROOT / "tests/invalid"
 MARKER = "# expect:"
+PATH_MARKER = "# path:"
 
 
 def main() -> int:
@@ -47,6 +54,12 @@ def main() -> int:
             failures += 1
             continue
         expected = first[len(MARKER):].strip()
+        second = (text.splitlines()[1:2] or [""])[0].strip()
+        if not second.startswith(PATH_MARKER):
+            print(f"FAIL  {rel}: second line must start with {PATH_MARKER!r}")
+            failures += 1
+            continue
+        expected_path = second[len(PATH_MARKER):].strip()
 
         doc = yaml.safe_load(text)
         kind = pick_kind(doc)
@@ -55,14 +68,17 @@ def main() -> int:
             failures += 1
             continue
 
-        messages = [e.message for e in validators[kind].iter_errors(doc)]
-        if not messages:
+        errors = [
+            ("/".join(str(p) for p in e.absolute_path) or "<root>", e.message)
+            for e in validators[kind].iter_errors(doc)
+        ]
+        if not errors:
             print(f"FAIL  {rel}: expected rejection ({expected!r}) but the document validated")
             failures += 1
-        elif not any(expected in m for m in messages):
-            print(f"FAIL  {rel}: rejected, but no message contained {expected!r}")
-            for m in messages[:3]:
-                print(f"          got: {m}")
+        elif not any(expected in m and p == expected_path for p, m in errors):
+            print(f"FAIL  {rel}: rejected, but no error at {expected_path!r} contained {expected!r}")
+            for p, m in errors[:3]:
+                print(f"          got at {p}: {m[:160]}")
             failures += 1
         else:
             print(f"ok    {rel}")
